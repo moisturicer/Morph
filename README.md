@@ -74,22 +74,11 @@ There is intentionally no backend framework, no realtime layer, and no edge func
 
 ---
 
-## Architecture
-
-Two pieces talk directly to each other: the Expo app on the device, and Supabase in the cloud.
-
-On the device, SQLite is the source of truth the screens read from and write to first, so the app is instant and works without a connection. A thin sync layer is the only place the local database and Supabase ever meet. Reads come straight from SQLite; writes are applied locally and queued in an outbox, then flushed to Supabase when online. On open or pull-to-refresh, remote changes are pulled down and upserted into SQLite. Because every row carries an updated timestamp, reconciliation is simply last-write-wins.
-
-Streaks are never stored as a counter. They are derived from the completions table by a pure function, so they are always correct by construction.
-
-Three schema habits are followed everywhere to keep multi-device sync painless: UUID primary keys, an updated timestamp on every row, and soft deletes via a deleted flag instead of removing rows.
-
----
 
 ## Project Structure
 
 ```
-habit-app/
+Morph/
   app/                     Expo Router screens (kept thin)
     _layout.tsx            root: providers and auth gate
     index.tsx              redirect to today or sign-in
