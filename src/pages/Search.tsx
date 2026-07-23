@@ -1,5 +1,96 @@
 // search users by username, follow from results
 
+import { useState } from 'react'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
+import { useNavigate } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import type { Profile } from '../types'
+
 export default function Search() {
-  return <div>Search</div>
+  const [term, setTerm] = useState('')
+  const qc = useQueryClient()
+  const navigate = useNavigate()
+
+  const { data, isLoading, isError } = useQuery({
+    queryKey: ['search', term],
+    queryFn: async () => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) throw new Error('not authenticated')
+
+      const [resultsRes, followingRes] = await Promise.all([
+        supabase
+          .from('profiles')
+          .select('*')
+          .ilike('username', `%${term}%`)
+          .neq('id', user.id)
+          .limit(20),
+        supabase
+          .from('follows')
+          .select('following_id')
+          .eq('follower_id', user.id),
+      ])
+
+      const followingIds = new Set(followingRes.data?.map(f => f.following_id) ?? [])
+      return {
+        currentUserId: user.id,
+        results: (resultsRes.data ?? []) as Profile[],
+        followingIds,
+      }
+    },
+    enabled: term.length >= 2,
+  })
+
+  const follow = useMutation({
+    mutationFn: async ({ targetId, isFollowing }: { targetId: string; isFollowing: boolean }) => {
+      const { data: { user } } = await supabase.auth.getUser()
+      if (!user) return
+      if (isFollowing) {
+        await supabase.from('follows').delete()
+          .eq('follower_id', user.id).eq('following_id', targetId)
+      } else {
+        await supabase.from('follows').insert({ follower_id: user.id, following_id: targetId })
+      }
+    },
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['search', term] }),
+  })
+
+  return (
+    <div>
+      <input
+        placeholder="search by username"
+        value={term}
+        onChange={e => setTerm(e.target.value)}
+        autoFocus
+      />
+
+      {term.length >= 2 && isLoading && <p>searching...</p>}
+      {isError && <p>search failed — try again</p>}
+
+      {data && (
+        <ul>
+          {data.results.map(profile => {
+            const isFollowing = data.followingIds.has(profile.id)
+            return (
+              <li key={profile.id}>
+                <span
+                  onClick={() => navigate(`/u/${profile.username}`)}
+                  style={{ cursor: 'pointer' }}
+                >
+                  @{profile.username}
+                  {profile.display_name && ` · ${profile.display_name}`}
+                </span>
+                <button
+                  onClick={() => follow.mutate({ targetId: profile.id, isFollowing })}
+                  disabled={follow.isPending}
+                >
+                  {isFollowing ? 'unfollow' : 'follow'}
+                </button>
+              </li>
+            )
+          })}
+          {data.results.length === 0 && <p>no users found</p>}
+        </ul>
+      )}
+    </div>
+  )
 }
