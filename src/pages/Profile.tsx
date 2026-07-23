@@ -86,7 +86,7 @@ export default function Profile() {
   if (isLoading || !data) return <div>loading...</div>
   if (isError) return <div>something went wrong</div>
 
-  const { profile, email, streak, sharedGoals, activeDays } = data
+  const { profile, streak, sharedGoals, activeDays } = data
 
   return (
     <div>
