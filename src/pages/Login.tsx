@@ -1,7 +1,8 @@
 // sign in or sign up with email and password
 
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
+import HCaptcha from '@hcaptcha/react-hcaptcha'
 import { supabase } from '../lib/supabase'
 
 type Mode = 'login' | 'signup' | 'reset'
@@ -15,11 +16,26 @@ export default function Login() {
   const [error, setError] = useState<string | null>(null)
   const [info, setInfo] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null)
+  const captchaRef = useRef<HCaptcha>(null)
+
+  function switchMode(next: Mode) {
+    setMode(next)
+    setError(null)
+    setInfo(null)
+    setCaptchaToken(null)
+    captchaRef.current?.resetCaptcha()
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     setError(null)
     setInfo(null)
+
+    if (!captchaToken) {
+      setError('please complete the captcha')
+      return
+    }
 
     if (mode === 'signup') {
       if (!/^[a-z0-9_]{3,30}$/.test(username)) {
@@ -38,22 +54,32 @@ export default function Login() {
       const { error } = await supabase.auth.signUp({
         email,
         password,
-        options: { data: { username, display_name: username } },
+        options: {
+          data: { username, display_name: username },
+          captchaToken,
+        },
       })
       if (error) setError(error.message)
       else setInfo('check your email to confirm your account')
     } else if (mode === 'login') {
-      const { error } = await supabase.auth.signInWithPassword({ email, password })
+      const { error } = await supabase.auth.signInWithPassword({
+        email,
+        password,
+        options: { captchaToken },
+      })
       if (error) setError(error.message)
       else navigate('/')
     } else {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,
+        captchaToken,
       })
       if (error) setError(error.message)
       else setInfo('password reset link sent — check your email')
     }
 
+    captchaRef.current?.resetCaptcha()
+    setCaptchaToken(null)
     setLoading(false)
   }
 
@@ -92,14 +118,38 @@ export default function Login() {
           required
         />
         {mode !== 'reset' && (
-          <input
-            type="password"
-            placeholder="password"
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            required
-          />
+          <>
+            <input
+              type="password"
+              placeholder="password"
+              value={password}
+              onChange={e => setPassword(e.target.value)}
+              required
+            />
+            {mode === 'login' && (
+              <div style={{ display: 'flex', justifyContent: 'flex-end', marginTop: -6 }}>
+                <button
+                  type="button"
+                  onClick={() => switchMode('reset')}
+                  style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 13, padding: 0, cursor: 'pointer' }}
+                >
+                  Forgot Password?
+                </button>
+              </div>
+            )}
+          </>
         )}
+
+        <div style={{ display: 'flex', justifyContent: 'center', marginTop: 4 }}>
+          <HCaptcha
+            sitekey={import.meta.env.VITE_HCAPTCHA_SITE_KEY}
+            onVerify={token => setCaptchaToken(token)}
+            onExpire={() => setCaptchaToken(null)}
+            ref={captchaRef}
+            theme="light"
+          />
+        </div>
+
         {error && <p style={{ color: '#dc2626', fontSize: 13 }}>{error}</p>}
         {info && <p style={{ color: 'var(--leaf)', fontSize: 13 }}>{info}</p>}
         <button className="btn-primary" type="submit" disabled={loading} style={{ width: '100%', padding: '13px 18px', fontSize: 15 }}>
@@ -109,22 +159,25 @@ export default function Login() {
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, marginTop: 16, alignItems: 'center' }}>
         {mode !== 'login' && (
-          <button onClick={() => { setMode('login'); setError(null); setInfo(null) }}
-            style={{ background: 'none', border: 'none', color: 'var(--accent)', fontSize: 14 }}>
+          <button
+            type="button"
+            onClick={() => switchMode('login')}
+            style={{ background: 'none', border: 'none', color: 'var(--accent)', fontSize: 14, cursor: 'pointer' }}
+          >
             ← back to sign in
           </button>
         )}
         {mode === 'login' && (
-          <>
-            <button onClick={() => { setMode('signup'); setError(null); setInfo(null) }}
-              style={{ background: 'none', border: 'none', color: 'var(--accent)', fontSize: 14 }}>
-              Don't have an account yet? Sign Up
+          <p style={{ color: 'var(--text-muted)', fontSize: 14, margin: 0 }}>
+            Don't have an account yet?{' '}
+            <button
+              type="button"
+              onClick={() => switchMode('signup')}
+              style={{ background: 'none', border: 'none', color: 'var(--accent)', fontSize: 14, padding: 0, cursor: 'pointer', fontWeight: 600 }}
+            >
+              Sign Up
             </button>
-            <button onClick={() => { setMode('reset'); setError(null); setInfo(null) }}
-              style={{ background: 'none', border: 'none', color: 'var(--text-muted)', fontSize: 13 }}>
-              Forgot Password?
-            </button>
-          </>
+          </p>
         )}
       </div>
     </div>
