@@ -45,7 +45,7 @@ export default function Leaderboard() {
       ])
 
       const streakMap = new Map(
-        (streaksRes.data ?? []).map((r: { user_id: string; streak: number }) => [r.user_id, r.streak])
+        (streaksRes.data ?? []).map((r: { user_id: string; streak: number }) => [r.user_id, r.streak] as [string, number])
       )
       const seenDays = new Map<string, Set<string>>()
       for (const row of completionsRes.data ?? []) {
