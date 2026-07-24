@@ -48,6 +48,8 @@ export default function Profile() {
 
       const activeDays = new Set(activeDaysRes.data?.map(r => r.completed_on) ?? []).size
 
+      if (!profileRes.data) throw new Error('profile not found')
+
       return {
         profile: profileRes.data as ProfileType,
         email: user.email ?? '',
@@ -60,7 +62,7 @@ export default function Profile() {
 
   useEffect(() => {
     if (data) setDisplayName(data.profile.display_name ?? '')
-  }, [data?.profile.id])
+  }, [data?.profile?.id])
 
   const saveProfile = useMutation({
     mutationFn: async () => {
