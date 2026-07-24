@@ -56,11 +56,15 @@ export default function Leaderboard() {
 
       return {
         currentUserId: user.id,
-        rows: ((profilesRes.data ?? []) as Profile[]).map((p): Row => ({
-          profile: p,
-          streak: streakMap.get(p.id) ?? 0,
-          completionRate: Math.round(((seenDays.get(p.id)?.size ?? 0) / 30) * 100),
-        })),
+        rows: ((profilesRes.data ?? []) as Profile[]).map((p): Row => {
+          const activeDays: number = seenDays.get(p.id)?.size ?? 0
+          const streak: number = streakMap.get(p.id) ?? 0
+          return {
+            profile: p,
+            streak,
+            completionRate: Math.round((activeDays / 30) * 100),
+          }
+        }),
       }
     },
   })
