@@ -9,6 +9,7 @@ import { PageLoading, PageError } from '../components/Loading'
 import type { Profile } from '../types'
 
 type SortBy = 'streak' | 'completion'
+type Row = { profile: Profile; streak: number; completionRate: number }
 
 export default function Leaderboard() {
   const navigate = useNavigate()
@@ -55,7 +56,7 @@ export default function Leaderboard() {
 
       return {
         currentUserId: user.id,
-        rows: ((profilesRes.data ?? []) as Profile[]).map(p => ({
+        rows: ((profilesRes.data ?? []) as Profile[]).map((p): Row => ({
           profile: p,
           streak: streakMap.get(p.id) ?? 0,
           completionRate: Math.round(((seenDays.get(p.id)?.size ?? 0) / 30) * 100),
