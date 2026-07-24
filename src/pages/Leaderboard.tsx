@@ -45,9 +45,8 @@ export default function Leaderboard() {
           .gte('completed_on', thirtyDaysAgo),
       ])
 
-      const streakMap = new Map(
-        (streaksRes.data ?? []).map((r: { user_id: string; streak: number }) => [r.user_id, r.streak] as [string, number])
-      )
+      const streakRows = (streaksRes.data ?? []) as { user_id: string; streak: number }[]
+      const streakMap = new Map<string, number>(streakRows.map(r => [r.user_id, r.streak]))
       const seenDays = new Map<string, Set<string>>()
       for (const row of completionsRes.data ?? []) {
         if (!seenDays.has(row.user_id)) seenDays.set(row.user_id, new Set())
