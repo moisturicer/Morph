@@ -702,6 +702,64 @@ input[type="radio"] {
 }
 
 /* ============================================================
+   Toast notifications
+   ============================================================ */
+
+.toast-container {
+  position: fixed;
+  bottom: calc(var(--nav-h) + 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  width: calc(100% - 40px);
+  max-width: 390px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 200;
+  pointer-events: none;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 16px;
+  border-radius: var(--r);
+  background: var(--bg-glass);
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--border-glass);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--text-h);
+  cursor: pointer;
+  pointer-events: all;
+  animation: slide-up 0.22s ease;
+  user-select: none;
+}
+
+.toast-icon {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.toast-success { border-color: rgba(22, 163, 74, 0.25); }
+.toast-error   { border-color: rgba(220, 38, 38, 0.25); }
+.toast-info    { border-color: var(--accent-border); }
+
+.toast-success .toast-icon { background: rgba(22, 163, 74, 0.15); color: var(--leaf); }
+.toast-error   .toast-icon { background: rgba(220, 38, 38, 0.12); color: #dc2626; }
+.toast-info    .toast-icon { background: var(--accent-bg); color: var(--accent); }
+
+/* ============================================================
    Error / empty states
    ============================================================ */
 
@@ -715,3 +773,20 @@ input[type="radio"] {
 }
 
 .state-error { color: #dc2626; }
+
+/* ============================================================
+   Spinner
+   ============================================================ */
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.spinner {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 2.5px solid var(--border);
+  border-top-color: var(--accent);
+  animation: spin 0.7s linear infinite;
+}

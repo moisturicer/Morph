@@ -1,15 +1,24 @@
 // a single challenge with member progress and leaderboard
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import Header from '../components/Header'
+import { useToast } from '../components/Toast'
+import { PageLoading, PageError } from '../components/Loading'
 import type { Challenge, Profile } from '../types'
 
 export default function ChallengeDetail() {
   const { id } = useParams<{ id: string }>()
   const qc = useQueryClient()
+  const navigate = useNavigate()
+  const { toast } = useToast()
   const today = new Date().toISOString().split('T')[0]
+  const [editing, setEditing] = useState(false)
+  const [editTitle, setEditTitle] = useState('')
+  const [editStart, setEditStart] = useState('')
+  const [editEnd, setEditEnd] = useState('')
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['challenge', id],
@@ -43,8 +52,9 @@ export default function ChallengeDetail() {
 
       const checkedInToday = checkinsByUser.get(user.id)?.has(today) ?? false
       const isActive = challenge.end_date >= today && challenge.start_date <= today
+      const isCreator = challenge.created_by === user.id
 
-      return { userId: user.id, challenge, leaderboard, totalDays, checkedInToday, isActive }
+      return { userId: user.id, challenge, leaderboard, totalDays, checkedInToday, isActive, isCreator }
     },
     enabled: !!id,
   })
@@ -56,25 +66,116 @@ export default function ChallengeDetail() {
         challenge_id: id, user_id: data.userId, date: today,
       })
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['challenge', id] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['challenge', id] })
+      toast('checked in for today ✓')
+    },
   })
 
-  if (isLoading || !data) return <div>loading...</div>
-  if (isError) return <div>something went wrong</div>
+  const updateChallenge = useMutation({
+    mutationFn: async () => {
+      await supabase.from('challenges').update({
+        title: editTitle.trim(),
+        start_date: editStart,
+        end_date: editEnd,
+      }).eq('id', id)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['challenge', id] })
+      qc.invalidateQueries({ queryKey: ['challenges'] })
+      setEditing(false)
+      toast('challenge updated')
+    },
+  })
 
-  const { challenge, leaderboard, totalDays, checkedInToday, isActive } = data
+  const deleteChallenge = useMutation({
+    mutationFn: async () => {
+      await supabase.from('challenges').delete().eq('id', id)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['challenges'] })
+      navigate('/challenges')
+    },
+  })
+
+  // real-time: refresh leaderboard when any member checks in
+  useEffect(() => {
+    if (!id) return
+    const channel = supabase
+      .channel(`challenge-progress-${id}`)
+      .on('postgres_changes', {
+        event: 'INSERT',
+        schema: 'public',
+        table: 'challenge_progress',
+        filter: `challenge_id=eq.${id}`,
+      }, () => {
+        qc.invalidateQueries({ queryKey: ['challenge', id] })
+      })
+      .subscribe()
+    return () => { supabase.removeChannel(channel) }
+  }, [id, qc])
+
+  if (isLoading || !data) return <PageLoading />
+  if (isError) return <PageError />
+
+  const { challenge, leaderboard, totalDays, checkedInToday, isActive, isCreator } = data
 
   return (
     <div>
-      <Header title={challenge.title} />
-      <p>{challenge.start_date} → {challenge.end_date}</p>
+      <Header title={editing ? 'edit challenge' : challenge.title} />
+
+      {editing ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
+          <input
+            placeholder="challenge title"
+            value={editTitle}
+            onChange={e => setEditTitle(e.target.value)}
+            required
+          />
+          <div style={{ display: 'flex', gap: 8 }}>
+            <label style={{ flex: 1 }}>
+              start
+              <input type="date" value={editStart} onChange={e => setEditStart(e.target.value)} required />
+            </label>
+            <label style={{ flex: 1 }}>
+              end
+              <input type="date" value={editEnd} min={editStart} onChange={e => setEditEnd(e.target.value)} required />
+            </label>
+          </div>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              className="btn-primary"
+              onClick={() => updateChallenge.mutate()}
+              disabled={updateChallenge.isPending || !editTitle.trim()}
+              style={{ flex: 1 }}
+            >
+              {updateChallenge.isPending ? '…' : 'save'}
+            </button>
+            <button onClick={() => setEditing(false)}>cancel</button>
+          </div>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
+          <p style={{ margin: 0, color: 'var(--text-muted)', fontSize: 13 }}>
+            {challenge.start_date} → {challenge.end_date}
+          </p>
+          {isCreator && (
+            <button
+              onClick={() => { setEditTitle(challenge.title); setEditStart(challenge.start_date); setEditEnd(challenge.end_date); setEditing(true) }}
+              style={{ marginLeft: 'auto', fontSize: 13 }}
+            >
+              edit
+            </button>
+          )}
+        </div>
+      )}
 
       {isActive && (
         <button
           className={checkedInToday ? '' : 'btn-primary'}
           onClick={() => checkIn.mutate()}
           disabled={checkedInToday || checkIn.isPending}
-          style={{ width: '100%', marginTop: 8 }}
+          style={{ width: '100%', marginBottom: 8 }}
         >
           {checkedInToday ? 'checked in today ✓' : 'check in for today'}
         </button>
@@ -97,6 +198,22 @@ export default function ChallengeDetail() {
           </li>
         ))}
       </ol>
+
+      {isCreator && (
+        <div style={{ marginTop: 24 }}>
+          <button
+            className="btn-danger"
+            style={{ width: '100%' }}
+            disabled={deleteChallenge.isPending}
+            onClick={() => {
+              if (!confirm('delete this challenge? this cannot be undone.')) return
+              deleteChallenge.mutate()
+            }}
+          >
+            {deleteChallenge.isPending ? '…' : 'delete challenge'}
+          </button>
+        </div>
+      )}
     </div>
   )
 }

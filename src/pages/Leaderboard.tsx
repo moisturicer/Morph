@@ -5,6 +5,7 @@ import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Header from '../components/Header'
+import { PageLoading, PageError } from '../components/Loading'
 import type { Profile } from '../types'
 
 type SortBy = 'streak' | 'completion'
@@ -32,11 +33,10 @@ export default function Leaderboard() {
 
       const allIds = [user.id, ...mutualIds]
 
-      const [profilesRes, streaksResults, completionsRes] = await Promise.all([
+      const [profilesRes, streaksRes, completionsRes] = await Promise.all([
         supabase.from('profiles').select('*').in('id', allIds),
-        Promise.all(allIds.map(uid =>
-          supabase.rpc('get_streak', { p_user_id: uid }).then(r => ({ uid, streak: (r.data as number) ?? 0 }))
-        )),
+        // single RPC call for all streaks instead of N+1
+        supabase.rpc('get_streaks_batch', { p_user_ids: allIds }),
         supabase
           .from('task_completions')
           .select('user_id, completed_on')
@@ -44,7 +44,9 @@ export default function Leaderboard() {
           .gte('completed_on', thirtyDaysAgo),
       ])
 
-      const streakMap = new Map(streaksResults.map(r => [r.uid, r.streak]))
+      const streakMap = new Map(
+        (streaksRes.data ?? []).map((r: { user_id: string; streak: number }) => [r.user_id, r.streak])
+      )
       const seenDays = new Map<string, Set<string>>()
       for (const row of completionsRes.data ?? []) {
         if (!seenDays.has(row.user_id)) seenDays.set(row.user_id, new Set())
@@ -62,8 +64,8 @@ export default function Leaderboard() {
     },
   })
 
-  if (isLoading || !data) return <div>loading...</div>
-  if (isError) return <div>something went wrong</div>
+  if (isLoading || !data) return <PageLoading />
+  if (isError) return <PageError />
 
   const sorted = [...data.rows].sort((a, b) =>
     sortBy === 'streak' ? b.streak - a.streak : b.completionRate - a.completionRate

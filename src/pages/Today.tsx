@@ -4,6 +4,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import GrowthRing from '../components/GrowthRing'
+import { useToast } from '../components/Toast'
+import { PageLoading, PageError } from '../components/Loading'
 import type { Task, TaskSchedule } from '../types'
 
 type ScheduleWithTask = TaskSchedule & { tasks: Task }
@@ -18,6 +20,7 @@ function formatTime(time: string) {
 export default function Today() {
   const qc = useQueryClient()
   const navigate = useNavigate()
+  const { toast } = useToast()
   const todayDow = new Date().getDay()
   const today = new Date().toISOString().split('T')[0]
 
@@ -75,11 +78,14 @@ export default function Today() {
           .insert({ task_id: taskId, user_id: data.userId, completed_on: today })
       }
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['today'] }),
+    onSuccess: (_data, { done }) => {
+      qc.invalidateQueries({ queryKey: ['today'] })
+      toast(done ? 'task unchecked' : 'task done ✓')
+    },
   })
 
-  if (isLoading || !data) return <div>loading...</div>
-  if (isError) return <div>something went wrong</div>
+  if (isLoading || !data) return <PageLoading />
+  if (isError) return <PageError />
 
   const { streak, schedules, completedIds } = data
   const doneCount = schedules.filter(s => completedIds.has(s.task_id)).length

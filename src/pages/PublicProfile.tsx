@@ -5,6 +5,7 @@ import { useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Header from '../components/Header'
 import GrowthRing from '../components/GrowthRing'
+import { PageLoading, PageError } from '../components/Loading'
 import type { Profile, Goal, Milestone } from '../types'
 
 type GoalWithMilestones = Goal & { milestones: Pick<Milestone, 'id' | 'is_completed'>[] }
@@ -70,8 +71,8 @@ export default function PublicProfile() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['public-profile', username] }),
   })
 
-  if (isLoading || !data) return <div>loading...</div>
-  if (isError) return <div>user not found</div>
+  if (isLoading || !data) return <PageLoading />
+  if (isError) return <PageError message="user not found" />
 
   const { profile, streak, sharedGoals, followerCount, followingCount, isFollowing, isOwnProfile, completionRate } = data
 
@@ -79,12 +80,9 @@ export default function PublicProfile() {
     <div>
       <Header title={`@${profile.username}`} />
 
-      {profile.avatar_url
-        ? <img src={profile.avatar_url} alt={profile.username} width={64} height={64} style={{ borderRadius: '50%' }} />
-        : <div style={{ width: 64, height: 64, borderRadius: '50%', background: 'var(--accent-bg)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 24 }}>
-            {(profile.display_name ?? profile.username).charAt(0).toUpperCase()}
-          </div>
-      }
+      <div className="avatar-placeholder" style={{ width: 64, height: 64, fontSize: 24, margin: '0 auto' }}>
+        {(profile.display_name ?? profile.username).charAt(0).toUpperCase()}
+      </div>
 
       <h1>{profile.display_name ?? profile.username}</h1>
       <p>@{profile.username}</p>

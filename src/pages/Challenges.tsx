@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { PageLoading, PageError } from '../components/Loading'
 import type { Challenge } from '../types'
 
 export default function Challenges() {
@@ -32,12 +33,15 @@ export default function Challenges() {
     },
   })
 
-  if (isLoading || !data) return <div>loading...</div>
-  if (isError) return <div>something went wrong</div>
+  if (isLoading || !data) return <PageLoading />
+  if (isError) return <PageError />
 
   return (
     <div>
-      <button className="btn-primary" onClick={() => navigate('/challenges/new')}>+ new challenge</button>
+      <div style={{ display: 'flex', gap: 8 }}>
+        <button className="btn-primary" onClick={() => navigate('/challenges/new')}>+ new challenge</button>
+        <button onClick={() => navigate('/leaderboard')}>leaderboard</button>
+      </div>
 
       <section>
         <h2>active</h2>

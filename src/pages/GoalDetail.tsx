@@ -2,15 +2,22 @@
 
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { useParams } from 'react-router-dom'
+import { useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Header from '../components/Header'
+import { useToast } from '../components/Toast'
+import { PageLoading, PageError } from '../components/Loading'
 import type { GoalWithDetails, Task } from '../types'
 
 export default function GoalDetail() {
   const { id } = useParams<{ id: string }>()
   const qc = useQueryClient()
+  const navigate = useNavigate()
+  const { toast } = useToast()
   const [newMilestone, setNewMilestone] = useState('')
+  const [editing, setEditing] = useState(false)
+  const [editName, setEditName] = useState('')
+  const [editTarget, setEditTarget] = useState('')
   const today = new Date().toISOString().split('T')[0]
 
   const { data, isLoading, isError } = useQuery({
@@ -67,9 +74,10 @@ export default function GoalDetail() {
         completed_at: done ? new Date().toISOString() : null,
       }).eq('id', milestoneId)
     },
-    onSuccess: () => {
+    onSuccess: (_data, { done }) => {
       qc.invalidateQueries({ queryKey: ['goal', id] })
       qc.invalidateQueries({ queryKey: ['goals'] })
+      toast(done ? 'milestone done ✓' : 'milestone unchecked')
     },
   })
 
@@ -78,9 +86,10 @@ export default function GoalDetail() {
       const next = Math.max(0, (data?.goal.current_count ?? 0) + delta)
       await supabase.from('goals').update({ current_count: next }).eq('id', id)
     },
-    onSuccess: () => {
+    onSuccess: (_data, delta) => {
       qc.invalidateQueries({ queryKey: ['goal', id] })
       qc.invalidateQueries({ queryKey: ['goals'] })
+      toast(delta > 0 ? 'count increased' : 'count decreased')
     },
   })
 
@@ -102,6 +111,7 @@ export default function GoalDetail() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['goal', id] })
       qc.invalidateQueries({ queryKey: ['goals'] })
+      toast('habit logged for today ✓')
     },
   })
 
@@ -113,18 +123,49 @@ export default function GoalDetail() {
         await supabase.from('goal_tasks').insert({ goal_id: id, task_id: taskId })
       }
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['goal', id] }),
+    onSuccess: (_data, { linked }) => {
+      qc.invalidateQueries({ queryKey: ['goal', id] })
+      toast(linked ? 'task unlinked' : 'task linked')
+    },
   })
 
   const toggleShared = useMutation({
     mutationFn: async (is_shared: boolean) => {
       await supabase.from('goals').update({ is_shared }).eq('id', id)
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['goal', id] }),
+    onSuccess: (_data, is_shared) => {
+      qc.invalidateQueries({ queryKey: ['goal', id] })
+      toast(is_shared ? 'goal is now public' : 'goal is now private')
+    },
   })
 
-  if (isLoading || !data) return <div>loading...</div>
-  if (isError) return <div>something went wrong</div>
+  const deleteGoal = useMutation({
+    mutationFn: async () => {
+      await supabase.from('goals').delete().eq('id', id)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['goals'] })
+      navigate('/goals')
+    },
+  })
+
+  const editGoal = useMutation({
+    mutationFn: async () => {
+      await supabase.from('goals').update({
+        name: editName.trim(),
+        target_count: editTarget ? Number(editTarget) : null,
+      }).eq('id', id)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['goal', id] })
+      qc.invalidateQueries({ queryKey: ['goals'] })
+      setEditing(false)
+      toast('goal updated')
+    },
+  })
+
+  if (isLoading || !data) return <PageLoading />
+  if (isError) return <PageError />
 
   const { goal, allTasks, loggedToday } = data
   const linkedIds = new Set(goal.goal_tasks.map(gt => gt.task_id))
@@ -132,19 +173,56 @@ export default function GoalDetail() {
 
   return (
     <div>
-      <Header title={goal.name} />
+      <Header title={editing ? 'edit goal' : goal.name} />
 
-      <div>
-        <span>{goal.type}</span>
-        <label>
+      {editing ? (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
           <input
-            type="checkbox"
-            checked={goal.is_shared}
-            onChange={e => toggleShared.mutate(e.target.checked)}
+            placeholder="goal name"
+            value={editName}
+            onChange={e => setEditName(e.target.value)}
+            required
           />
-          shared
-        </label>
-      </div>
+          {goal.type === 'count' && (
+            <input
+              type="number"
+              placeholder="target number (optional)"
+              value={editTarget}
+              onChange={e => setEditTarget(e.target.value)}
+              min="1"
+            />
+          )}
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              className="btn-primary"
+              onClick={() => editGoal.mutate()}
+              disabled={editGoal.isPending || !editName.trim()}
+              style={{ flex: 1 }}
+            >
+              {editGoal.isPending ? '…' : 'save'}
+            </button>
+            <button onClick={() => setEditing(false)}>cancel</button>
+          </div>
+        </div>
+      ) : (
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 4 }}>
+          <span style={{ fontSize: 12, color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.06em' }}>{goal.type}</span>
+          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13 }}>
+            <input
+              type="checkbox"
+              checked={goal.is_shared}
+              onChange={e => toggleShared.mutate(e.target.checked)}
+            />
+            shared
+          </label>
+          <button
+            onClick={() => { setEditName(goal.name); setEditTarget(goal.target_count?.toString() ?? ''); setEditing(true) }}
+            style={{ marginLeft: 'auto', fontSize: 13 }}
+          >
+            edit
+          </button>
+        </div>
+      )}
 
       {/* count type */}
       {goal.type === 'count' && (
@@ -216,6 +294,21 @@ export default function GoalDetail() {
           })}
           {allTasks.length === 0 && <p>no tasks yet</p>}
         </ul>
+      </div>
+
+      {/* danger zone */}
+      <div style={{ marginTop: 24 }}>
+        <button
+          className="btn-danger"
+          style={{ width: '100%' }}
+          disabled={deleteGoal.isPending}
+          onClick={() => {
+            if (!confirm('delete this goal and all its data? this cannot be undone.')) return
+            deleteGoal.mutate()
+          }}
+        >
+          {deleteGoal.isPending ? '…' : 'delete goal'}
+        </button>
       </div>
     </div>
   )

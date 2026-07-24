@@ -5,6 +5,7 @@ import { useNavigate, useParams } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Header from '../components/Header'
 import TaskForm, { type TaskFormValues } from '../components/TaskForm'
+import { PageLoading, PageError } from '../components/Loading'
 import type { TaskWithSchedules } from '../types'
 
 export default function TaskEdit() {
@@ -56,8 +57,8 @@ export default function TaskEdit() {
     },
   })
 
-  if (isLoading || !task) return <div>loading...</div>
-  if (isError) return <div>something went wrong</div>
+  if (isLoading || !task) return <PageLoading />
+  if (isError) return <PageError />
 
   const initial: TaskFormValues = {
     name: task.name,

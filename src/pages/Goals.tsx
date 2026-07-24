@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { PageLoading, PageError } from '../components/Loading'
 import type { Goal, Milestone } from '../types'
 
 type GoalWithMilestones = Goal & { milestones: Pick<Milestone, 'id' | 'is_completed'>[] }
@@ -43,12 +44,13 @@ export default function Goals() {
         .select('*, milestones(id, is_completed)')
         .eq('user_id', user.id)
         .order('created_at')
+        .limit(50)
       return (data ?? []) as GoalWithMilestones[]
     },
   })
 
-  if (isLoading) return <div>loading...</div>
-  if (isError) return <div>something went wrong</div>
+  if (isLoading) return <PageLoading />
+  if (isError) return <PageError />
 
   return (
     <div>

@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
-import { Routes, Route, Navigate } from 'react-router-dom'
+import { Routes, Route, Navigate, useNavigate } from 'react-router-dom'
 import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/supabase'
 
 import BottomNav from './components/BottomNav'
 import Login from './pages/Login'
+import ResetPassword from './pages/ResetPassword'
 import Today from './pages/Today'
 import Tasks from './pages/Tasks'
 import TaskNew from './pages/TaskNew'
@@ -25,11 +26,13 @@ import Settings from './pages/Settings'
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
+  const navigate = useNavigate()
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data }) => setSession(data.session))
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
       setSession(session)
+      if (event === 'PASSWORD_RECOVERY') navigate('/reset-password')
     })
     return () => subscription.unsubscribe()
   }, [])
@@ -76,6 +79,7 @@ export default function App() {
           <Route path="/leaderboard" element={<Leaderboard />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
+          <Route path="/reset-password" element={<ResetPassword />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </div>

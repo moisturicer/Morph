@@ -3,6 +3,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import { PageLoading, PageError } from '../components/Loading'
 import type { TaskWithSchedules } from '../types'
 
 export default function Tasks() {
@@ -19,6 +20,7 @@ export default function Tasks() {
         .select('*, task_schedules(*)')
         .eq('user_id', user.id)
         .order('created_at')
+        .limit(50)
       return (data ?? []) as TaskWithSchedules[]
     },
   })
@@ -30,8 +32,8 @@ export default function Tasks() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['tasks'] }),
   })
 
-  if (isLoading) return <div>loading...</div>
-  if (isError) return <div>something went wrong</div>
+  if (isLoading) return <PageLoading />
+  if (isError) return <PageError />
 
   const grouped = tasks.reduce<Record<string, TaskWithSchedules[]>>((acc, task) => {
     if (!acc[task.category]) acc[task.category] = []

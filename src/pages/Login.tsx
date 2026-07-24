@@ -20,6 +20,18 @@ export default function Login() {
     e.preventDefault()
     setError(null)
     setInfo(null)
+
+    if (mode === 'signup') {
+      if (!/^[a-z0-9_]{3,30}$/.test(username)) {
+        setError('username must be 3–30 characters: lowercase letters, numbers, underscores only')
+        return
+      }
+      if (password.length < 8) {
+        setError('password must be at least 8 characters')
+        return
+      }
+    }
+
     setLoading(true)
 
     if (mode === 'signup') {

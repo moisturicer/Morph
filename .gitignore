@@ -1,5 +1,22 @@
 node_modules
+dist
+
+# env files
 .env
 .env.local
 .env*.local
+
+# vercel
+.vercel
+
+# supabase
 supabase/
+
+# logs
+*.log
+npm-debug.log*
+
+# os
+.DS_Store
+Thumbs.db
+Desktop.ini

@@ -97,8 +97,8 @@ export default function ChallengeNew() {
             ))}
           </div>
         )}
-        <button type="submit" disabled={create.isPending}>
-          {create.isPending ? '...' : 'create challenge'}
+        <button className="btn-primary" type="submit" disabled={create.isPending} style={{ width: '100%' }}>
+          {create.isPending ? '…' : 'create challenge'}
         </button>
       </form>
     </div>

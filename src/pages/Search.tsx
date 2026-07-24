@@ -1,6 +1,6 @@
 // search users by username, follow from results
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -8,11 +8,17 @@ import type { Profile } from '../types'
 
 export default function Search() {
   const [term, setTerm] = useState('')
+  const [debouncedTerm, setDebouncedTerm] = useState('')
   const qc = useQueryClient()
   const navigate = useNavigate()
 
+  useEffect(() => {
+    const t = setTimeout(() => setDebouncedTerm(term), 300)
+    return () => clearTimeout(t)
+  }, [term])
+
   const { data, isLoading, isError } = useQuery({
-    queryKey: ['search', term],
+    queryKey: ['search', debouncedTerm],
     queryFn: async () => {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('not authenticated')
@@ -21,7 +27,7 @@ export default function Search() {
         supabase
           .from('profiles')
           .select('*')
-          .ilike('username', `%${term}%`)
+          .ilike('username', `%${debouncedTerm}%`)
           .neq('id', user.id)
           .limit(20),
         supabase
@@ -37,7 +43,7 @@ export default function Search() {
         followingIds,
       }
     },
-    enabled: term.length >= 2,
+    enabled: debouncedTerm.length >= 2,
   })
 
   const follow = useMutation({
@@ -51,7 +57,7 @@ export default function Search() {
         await supabase.from('follows').insert({ follower_id: user.id, following_id: targetId })
       }
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['search', term] }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['search', debouncedTerm] }),
   })
 
   return (
@@ -63,7 +69,7 @@ export default function Search() {
         autoFocus
       />
 
-      {term.length >= 2 && isLoading && <p>searching...</p>}
+      {debouncedTerm.length >= 2 && isLoading && <p>searching...</p>}
       {isError && <p>search failed — try again</p>}
 
       {data && (

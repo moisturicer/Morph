@@ -4,6 +4,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useParams, useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import Header from '../components/Header'
+import { PageLoading, PageError } from '../components/Loading'
 import type { Profile } from '../types'
 
 export default function Followers() {
@@ -42,8 +43,8 @@ export default function Followers() {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['followers', username] }),
   })
 
-  if (isLoading || !data) return <div>loading...</div>
-  if (isError) return <div>something went wrong</div>
+  if (isLoading || !data) return <PageLoading />
+  if (isError) return <PageError />
 
   return (
     <div>

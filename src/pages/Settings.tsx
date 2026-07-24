@@ -1,8 +1,11 @@
-// theme preference, account details, export data
+// theme preference, account details, password change, export data
 
+import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { supabase } from '../lib/supabase'
 import Header from '../components/Header'
+import { useToast } from '../components/Toast'
+import { PageLoading, PageError } from '../components/Loading'
 import type { ThemePref } from '../types'
 
 const THEMES: { value: ThemePref; label: string }[] = [
@@ -13,6 +16,11 @@ const THEMES: { value: ThemePref; label: string }[] = [
 
 export default function Settings() {
   const qc = useQueryClient()
+  const { toast } = useToast()
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
+  const [pwError, setPwError] = useState<string | null>(null)
+  const [pwLoading, setPwLoading] = useState(false)
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['settings'],
@@ -38,12 +46,28 @@ export default function Settings() {
       await supabase.from('user_settings')
         .update({ theme, updated_at: new Date().toISOString() })
         .eq('user_id', user.id)
-      // apply immediately
       if (theme === 'system') document.documentElement.removeAttribute('data-theme')
       else document.documentElement.setAttribute('data-theme', theme)
     },
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['settings'] }),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['settings'] })
+      toast('theme updated')
+    },
   })
+
+  async function changePassword(e: React.FormEvent) {
+    e.preventDefault()
+    setPwError(null)
+    if (newPassword.length < 8) { setPwError('password must be at least 8 characters'); return }
+    if (newPassword !== confirmPassword) { setPwError('passwords do not match'); return }
+    setPwLoading(true)
+    const { error } = await supabase.auth.updateUser({ password: newPassword })
+    setPwLoading(false)
+    if (error) { setPwError(error.message); return }
+    setNewPassword('')
+    setConfirmPassword('')
+    toast('password updated')
+  }
 
   async function exportData() {
     const { data: { user } } = await supabase.auth.getUser()
@@ -67,10 +91,11 @@ export default function Settings() {
     a.download = `morph-export-${new Date().toISOString().split('T')[0]}.json`
     a.click()
     URL.revokeObjectURL(url)
+    toast('data exported')
   }
 
-  if (isLoading || !data) return <div>loading...</div>
-  if (isError) return <div>something went wrong</div>
+  if (isLoading || !data) return <PageLoading />
+  if (isError) return <PageError />
 
   return (
     <div>
@@ -83,9 +108,33 @@ export default function Settings() {
       </section>
 
       <section>
+        <h2>change password</h2>
+        <form onSubmit={changePassword}>
+          <input
+            type="password"
+            placeholder="new password"
+            value={newPassword}
+            onChange={e => setNewPassword(e.target.value)}
+            required
+          />
+          <input
+            type="password"
+            placeholder="confirm new password"
+            value={confirmPassword}
+            onChange={e => setConfirmPassword(e.target.value)}
+            required
+          />
+          {pwError && <p style={{ color: '#dc2626', fontSize: 13 }}>{pwError}</p>}
+          <button className="btn-primary" type="submit" disabled={pwLoading} style={{ width: '100%' }}>
+            {pwLoading ? '…' : 'update password'}
+          </button>
+        </form>
+      </section>
+
+      <section>
         <h2>theme</h2>
         {THEMES.map(t => (
-          <label key={t.value} style={{ display: 'block' }}>
+          <label key={t.value}>
             <input
               type="radio"
               name="theme"
@@ -102,7 +151,23 @@ export default function Settings() {
       <section>
         <h2>export data</h2>
         <p>download all your tasks, goals, and completions as JSON</p>
-        <button onClick={exportData}>export</button>
+        <button onClick={exportData} style={{ marginTop: 8 }}>export</button>
+      </section>
+
+      <section>
+        <h2>danger zone</h2>
+        <p>permanently delete your account and all your data. this cannot be undone.</p>
+        <button
+          className="btn-danger"
+          style={{ marginTop: 10 }}
+          onClick={async () => {
+            if (!confirm('delete your account? all your data will be permanently removed.')) return
+            await supabase.rpc('delete_own_account')
+            await supabase.auth.signOut()
+          }}
+        >
+          delete account
+        </button>
       </section>
     </div>
   )
