@@ -6,6 +6,7 @@ import { supabase } from '../lib/supabase'
 import Header from '../components/Header'
 import { useToast } from '../components/Toast'
 import { PageLoading, PageError } from '../components/Loading'
+import PasswordInput from '../components/PasswordInput'
 import type { ThemePref } from '../types'
 
 const THEMES: { value: ThemePref; label: string }[] = [
@@ -110,18 +111,16 @@ export default function Settings() {
       <section>
         <h2>change password</h2>
         <form onSubmit={changePassword}>
-          <input
-            type="password"
+          <PasswordInput
             placeholder="new password"
             value={newPassword}
-            onChange={e => setNewPassword(e.target.value)}
+            onChange={v => setNewPassword(v)}
             required
           />
-          <input
-            type="password"
+          <PasswordInput
             placeholder="confirm new password"
             value={confirmPassword}
-            onChange={e => setConfirmPassword(e.target.value)}
+            onChange={v => setConfirmPassword(v)}
             required
           />
           {pwError && <p style={{ color: '#dc2626', fontSize: 13 }}>{pwError}</p>}

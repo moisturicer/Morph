@@ -3,6 +3,7 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import PasswordInput from '../components/PasswordInput'
 
 export default function ResetPassword() {
   const navigate = useNavigate()
@@ -48,19 +49,17 @@ export default function ResetPassword() {
       </div>
 
       <form onSubmit={handleSubmit} style={{ gap: 14 }}>
-        <input
-          type="password"
+        <PasswordInput
           placeholder="new password"
           value={password}
-          onChange={e => setPassword(e.target.value)}
+          onChange={v => setPassword(v)}
           required
           autoFocus
         />
-        <input
-          type="password"
+        <PasswordInput
           placeholder="confirm new password"
           value={confirm}
-          onChange={e => setConfirm(e.target.value)}
+          onChange={v => setConfirm(v)}
           required
         />
         {error && <p style={{ color: '#dc2626', fontSize: 13 }}>{error}</p>}

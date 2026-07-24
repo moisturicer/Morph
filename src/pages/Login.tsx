@@ -4,6 +4,7 @@ import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import HCaptcha from '@hcaptcha/react-hcaptcha'
 import { supabase } from '../lib/supabase'
+import PasswordInput from '../components/PasswordInput'
 
 type Mode = 'login' | 'signup' | 'reset'
 
@@ -119,11 +120,10 @@ export default function Login() {
         />
         {mode !== 'reset' && (
           <>
-            <input
-              type="password"
+            <PasswordInput
               placeholder="password"
               value={password}
-              onChange={e => setPassword(e.target.value)}
+              onChange={v => setPassword(v)}
               required
             />
             {mode === 'login' && (
