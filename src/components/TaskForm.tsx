@@ -2,11 +2,6 @@ import { useState } from 'react'
 
 const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
 
-const ERR_STYLE: React.CSSProperties = {
-  minHeight: 18, margin: '4px 0 0', fontSize: 12,
-  color: '#dc2626', lineHeight: 1.4,
-}
-
 export interface TaskFormValues {
   name: string
   category: string
@@ -23,23 +18,10 @@ interface Props {
   loading: boolean
 }
 
-function validate(name: string, category: string) {
-  const n = name && name.length > 100 ? 'max 100 characters' : ''
-  const c = category && category.length > 50 ? 'max 50 characters' : ''
-  return { n, c }
-}
-
 export default function TaskForm({ initial, onSubmit, loading }: Props) {
   const [name, setName] = useState(initial?.name ?? '')
   const [category, setCategory] = useState(initial?.category ?? '')
   const [schedules, setSchedules] = useState(initial?.schedules ?? [])
-  const [touched, setTouched] = useState({ name: false, category: false })
-
-  const errs = validate(name, category)
-
-  function touch(field: keyof typeof touched) {
-    setTouched(t => ({ ...t, [field]: true }))
-  }
 
   function addSlot() {
     setSchedules(prev => [
@@ -56,35 +38,25 @@ export default function TaskForm({ initial, onSubmit, loading }: Props) {
     setSchedules(prev => prev.map((s, idx) => (idx === i ? { ...s, ...patch } : s)))
   }
 
-  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+  function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
-    setTouched({ name: true, category: true })
-    if (errs.n || errs.c) return
     onSubmit({ name, category, schedules })
   }
 
   return (
-    <form onSubmit={handleSubmit} style={{ gap: 0 }}>
-      <div style={{ marginBottom: 10 }}>
-        <input
-          placeholder="task name"
-          value={name}
-          onChange={e => { setName(e.target.value); touch('name') }}
-          style={touched.name && errs.n ? { borderColor: '#dc2626' } : {}}
-          required
-        />
-        <p style={ERR_STYLE}>{touched.name ? errs.n : ''}</p>
-      </div>
-      <div style={{ marginBottom: 10 }}>
-        <input
-          placeholder="category"
-          value={category}
-          onChange={e => { setCategory(e.target.value); touch('category') }}
-          style={touched.category && errs.c ? { borderColor: '#dc2626' } : {}}
-          required
-        />
-        <p style={ERR_STYLE}>{touched.category ? errs.c : ''}</p>
-      </div>
+    <form onSubmit={handleSubmit}>
+      <input
+        placeholder="task name"
+        value={name}
+        onChange={e => setName(e.target.value)}
+        required
+      />
+      <input
+        placeholder="category"
+        value={category}
+        onChange={e => setCategory(e.target.value)}
+        required
+      />
 
       <div>
         <p>time slots</p>

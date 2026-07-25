@@ -21,14 +21,6 @@ export default function Profile() {
   const { toast } = useToast()
   const [editing, setEditing] = useState(false)
   const [displayName, setDisplayName] = useState('')
-  const [dnTouched, setDnTouched] = useState(false)
-
-  const dnErr = displayName.length > 60 ? 'max 60 characters' : ''
-
-  const ERR_STYLE: React.CSSProperties = {
-    minHeight: 18, margin: '4px 0 0', fontSize: 12,
-    color: '#dc2626', lineHeight: 1.4,
-  }
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['profile-own'],
@@ -74,8 +66,6 @@ export default function Profile() {
 
   const saveProfile = useMutation({
     mutationFn: async () => {
-      setDnTouched(true)
-      if (dnErr) throw new Error(dnErr)
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) return
       await supabase.from('profiles').update({ display_name: displayName }).eq('id', user.id)
@@ -137,21 +127,13 @@ export default function Profile() {
       {/* edit */}
       <section>
         {editing ? (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
-            <div style={{ marginBottom: 10 }}>
-              <input
-                placeholder="display name"
-                value={displayName}
-                onChange={e => { setDisplayName(e.target.value); setDnTouched(true) }}
-                style={dnTouched && dnErr ? { borderColor: '#dc2626' } : {}}
-              />
-              <p style={ERR_STYLE}>{dnTouched ? dnErr : ''}</p>
-            </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+            <input placeholder="display name" value={displayName} onChange={e => setDisplayName(e.target.value)} />
             <div style={{ display: 'flex', gap: 8 }}>
-              <button className="btn-primary" onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending || !!dnErr}>
+              <button className="btn-primary" onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending}>
                 {saveProfile.isPending ? '…' : 'save'}
               </button>
-              <button onClick={() => { setEditing(false); setDnTouched(false) }}>cancel</button>
+              <button onClick={() => setEditing(false)}>cancel</button>
             </div>
           </div>
         ) : (

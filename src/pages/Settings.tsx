@@ -15,31 +15,13 @@ const THEMES: { value: ThemePref; label: string }[] = [
   { value: 'dark',   label: 'dark' },
 ]
 
-const ERR_STYLE: React.CSSProperties = {
-  minHeight: 18, margin: '4px 0 0', fontSize: 12,
-  color: '#dc2626', lineHeight: 1.4,
-}
-
-function validatePw(newPassword: string, confirmPassword: string) {
-  const p = newPassword && newPassword.length < 8 ? 'at least 8 characters' : ''
-  const c = confirmPassword && newPassword && confirmPassword !== newPassword ? 'passwords do not match' : ''
-  return { p, c }
-}
-
 export default function Settings() {
   const qc = useQueryClient()
   const { toast } = useToast()
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [pwTouched, setPwTouched] = useState({ newPassword: false, confirmPassword: false })
-  const [pwServerError, setPwServerError] = useState<string | null>(null)
+  const [pwError, setPwError] = useState<string | null>(null)
   const [pwLoading, setPwLoading] = useState(false)
-
-  const pwErrs = validatePw(newPassword, confirmPassword)
-
-  function touchPw(field: keyof typeof pwTouched) {
-    setPwTouched(t => ({ ...t, [field]: true }))
-  }
 
   const { data, isLoading, isError } = useQuery({
     queryKey: ['settings'],
@@ -74,18 +56,17 @@ export default function Settings() {
     },
   })
 
-  async function changePassword(e: React.FormEvent<HTMLFormElement>) {
+  async function changePassword(e: React.FormEvent) {
     e.preventDefault()
-    setPwServerError(null)
-    setPwTouched({ newPassword: true, confirmPassword: true })
-    if (pwErrs.p || pwErrs.c) return
+    setPwError(null)
+    if (newPassword.length < 8) { setPwError('password must be at least 8 characters'); return }
+    if (newPassword !== confirmPassword) { setPwError('passwords do not match'); return }
     setPwLoading(true)
     const { error } = await supabase.auth.updateUser({ password: newPassword })
     setPwLoading(false)
-    if (error) { setPwServerError(error.message); return }
+    if (error) { setPwError(error.message); return }
     setNewPassword('')
     setConfirmPassword('')
-    setPwTouched({ newPassword: false, confirmPassword: false })
     toast('password updated')
   }
 
@@ -129,28 +110,20 @@ export default function Settings() {
 
       <section>
         <h2>change password</h2>
-        <form onSubmit={changePassword} style={{ gap: 0 }}>
-          <div style={{ marginBottom: 10 }}>
-            <PasswordInput
-              placeholder="new password"
-              value={newPassword}
-              onChange={v => { setNewPassword(v); touchPw('newPassword') }}
-              invalid={pwTouched.newPassword && !!pwErrs.p}
-              required
-            />
-            <p style={ERR_STYLE}>{pwTouched.newPassword ? pwErrs.p : ''}</p>
-          </div>
-          <div style={{ marginBottom: 10 }}>
-            <PasswordInput
-              placeholder="confirm new password"
-              value={confirmPassword}
-              onChange={v => { setConfirmPassword(v); touchPw('confirmPassword') }}
-              invalid={pwTouched.confirmPassword && !!pwErrs.c}
-              required
-            />
-            <p style={ERR_STYLE}>{pwTouched.confirmPassword ? pwErrs.c : ''}</p>
-          </div>
-          {pwServerError && <p style={{ color: '#dc2626', fontSize: 13, margin: '4px 0' }}>{pwServerError}</p>}
+        <form onSubmit={changePassword}>
+          <PasswordInput
+            placeholder="new password"
+            value={newPassword}
+            onChange={v => setNewPassword(v)}
+            required
+          />
+          <PasswordInput
+            placeholder="confirm new password"
+            value={confirmPassword}
+            onChange={v => setConfirmPassword(v)}
+            required
+          />
+          {pwError && <p style={{ color: '#dc2626', fontSize: 13 }}>{pwError}</p>}
           <button className="btn-primary" type="submit" disabled={pwLoading} style={{ width: '100%' }}>
             {pwLoading ? '…' : 'update password'}
           </button>

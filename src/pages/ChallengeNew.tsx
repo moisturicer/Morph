@@ -7,17 +7,6 @@ import { supabase } from '../lib/supabase'
 import Header from '../components/Header'
 import type { Profile } from '../types'
 
-const ERR_STYLE: React.CSSProperties = {
-  minHeight: 18, margin: '4px 0 0', fontSize: 12,
-  color: '#dc2626', lineHeight: 1.4,
-}
-
-function validate(title: string, startDate: string, endDate: string) {
-  const ti = title && title.length > 100 ? 'max 100 characters' : ''
-  const e = endDate && startDate && endDate <= startDate ? 'end date must be after start date' : ''
-  return { ti, e }
-}
-
 export default function ChallengeNew() {
   const qc = useQueryClient()
   const navigate = useNavigate()
@@ -25,14 +14,7 @@ export default function ChallengeNew() {
   const [startDate, setStartDate] = useState('')
   const [endDate, setEndDate] = useState('')
   const [invited, setInvited] = useState<Set<string>>(new Set())
-  const [touched, setTouched] = useState({ title: false, endDate: false })
   const today = new Date().toISOString().split('T')[0]
-
-  const errs = validate(title, startDate, endDate)
-
-  function touch(field: keyof typeof touched) {
-    setTouched(t => ({ ...t, [field]: true }))
-  }
 
   const { data: mutuals = [] } = useQuery({
     queryKey: ['mutual-follows'],
@@ -87,34 +69,22 @@ export default function ChallengeNew() {
     <div>
       <Header title="new challenge" />
       {create.isError && <p>something went wrong — try again</p>}
-      <form onSubmit={e => { e.preventDefault(); setTouched({ title: true, endDate: true }); if (!errs.ti && !errs.e) create.mutate() }} style={{ gap: 0 }}>
-        <div style={{ marginBottom: 10 }}>
-          <input
-            placeholder="challenge title"
-            value={title}
-            onChange={e => { setTitle(e.target.value); touch('title') }}
-            style={touched.title && errs.ti ? { borderColor: '#dc2626' } : {}}
-            required
-          />
-          <p style={ERR_STYLE}>{touched.title ? errs.ti : ''}</p>
-        </div>
-        <div style={{ marginBottom: 10 }}>
+      <form onSubmit={e => { e.preventDefault(); create.mutate() }}>
+        <input
+          placeholder="challenge title"
+          value={title}
+          onChange={e => setTitle(e.target.value)}
+          required
+        />
+        <div>
           <label>
             start
             <input type="date" value={startDate} min={today} onChange={e => setStartDate(e.target.value)} required />
           </label>
           <label>
             end
-            <input
-              type="date"
-              value={endDate}
-              min={startDate || today}
-              onChange={e => { setEndDate(e.target.value); touch('endDate') }}
-              style={touched.endDate && errs.e ? { borderColor: '#dc2626' } : {}}
-              required
-            />
+            <input type="date" value={endDate} min={startDate || today} onChange={e => setEndDate(e.target.value)} required />
           </label>
-          <p style={ERR_STYLE}>{touched.endDate ? errs.e : ''}</p>
         </div>
         {mutuals.length > 0 && (
           <div>
