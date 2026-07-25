@@ -68,7 +68,7 @@ export default function ChallengeDetail() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['challenge', id] })
-      toast('checked in for today ✓')
+      toast('Checked in for today ✓')
     },
   })
 
@@ -84,7 +84,7 @@ export default function ChallengeDetail() {
       qc.invalidateQueries({ queryKey: ['challenge', id] })
       qc.invalidateQueries({ queryKey: ['challenges'] })
       setEditing(false)
-      toast('challenge updated')
+      toast('Challenge updated')
     },
   })
 
@@ -122,23 +122,23 @@ export default function ChallengeDetail() {
 
   return (
     <div>
-      <Header title={editing ? 'edit challenge' : challenge.title} />
+      <Header title={editing ? 'Edit challenge' : challenge.title} />
 
       {editing ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
           <input
-            placeholder="challenge title"
+            placeholder="Challenge title"
             value={editTitle}
             onChange={e => setEditTitle(e.target.value)}
             required
           />
           <div style={{ display: 'flex', gap: 8 }}>
             <label style={{ flex: 1 }}>
-              start
+              Start
               <input type="date" value={editStart} onChange={e => setEditStart(e.target.value)} required />
             </label>
             <label style={{ flex: 1 }}>
-              end
+              End
               <input type="date" value={editEnd} min={editStart} onChange={e => setEditEnd(e.target.value)} required />
             </label>
           </div>
@@ -149,9 +149,9 @@ export default function ChallengeDetail() {
               disabled={updateChallenge.isPending || !editTitle.trim()}
               style={{ flex: 1 }}
             >
-              {updateChallenge.isPending ? '…' : 'save'}
+              {updateChallenge.isPending ? '…' : 'Save'}
             </button>
-            <button onClick={() => setEditing(false)}>cancel</button>
+            <button onClick={() => setEditing(false)}>Cancel</button>
           </div>
         </div>
       ) : (
@@ -164,7 +164,7 @@ export default function ChallengeDetail() {
               onClick={() => { setEditTitle(challenge.title); setEditStart(challenge.start_date); setEditEnd(challenge.end_date); setEditing(true) }}
               style={{ marginLeft: 'auto', fontSize: 13 }}
             >
-              edit
+              Edit
             </button>
           )}
         </div>
@@ -177,11 +177,11 @@ export default function ChallengeDetail() {
           disabled={checkedInToday || checkIn.isPending}
           style={{ width: '100%', marginBottom: 8 }}
         >
-          {checkedInToday ? 'checked in today ✓' : 'check in for today'}
+          {checkedInToday ? 'Checked in today ✓' : 'Check in for today'}
         </button>
       )}
 
-      <h2>leaderboard</h2>
+      <h2>Leaderboard</h2>
       <ol>
         {leaderboard.map(({ profile, checkins }, i) => (
           <li key={profile.id} style={{ flexDirection: 'column', alignItems: 'stretch', gap: 8 }}>
@@ -206,11 +206,11 @@ export default function ChallengeDetail() {
             style={{ width: '100%' }}
             disabled={deleteChallenge.isPending}
             onClick={() => {
-              if (!confirm('delete this challenge? this cannot be undone.')) return
+              if (!confirm('Delete this challenge? This cannot be undone.')) return
               deleteChallenge.mutate()
             }}
           >
-            {deleteChallenge.isPending ? '…' : 'delete challenge'}
+            {deleteChallenge.isPending ? '…' : 'Delete challenge'}
           </button>
         </div>
       )}

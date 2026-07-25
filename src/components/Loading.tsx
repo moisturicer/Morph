@@ -6,7 +6,7 @@ export function PageLoading() {
   )
 }
 
-export function PageError({ message = 'something went wrong' }: { message?: string }) {
+export function PageError({ message = 'Something went wrong' }: { message?: string }) {
   return (
     <div style={{ textAlign: 'center', padding: '64px 0', color: 'var(--text-muted)' }}>
       <p style={{ fontSize: 32, marginBottom: 8 }}>✦</p>

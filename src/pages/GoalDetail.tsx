@@ -77,7 +77,7 @@ export default function GoalDetail() {
     onSuccess: (_data, { done }) => {
       qc.invalidateQueries({ queryKey: ['goal', id] })
       qc.invalidateQueries({ queryKey: ['goals'] })
-      toast(done ? 'milestone done ✓' : 'milestone unchecked')
+      toast(done ? 'Milestone done ✓' : 'Milestone unchecked')
     },
   })
 
@@ -89,7 +89,7 @@ export default function GoalDetail() {
     onSuccess: (_data, delta) => {
       qc.invalidateQueries({ queryKey: ['goal', id] })
       qc.invalidateQueries({ queryKey: ['goals'] })
-      toast(delta > 0 ? 'count increased' : 'count decreased')
+      toast(delta > 0 ? 'Count increased' : 'Count decreased')
     },
   })
 
@@ -111,7 +111,7 @@ export default function GoalDetail() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['goal', id] })
       qc.invalidateQueries({ queryKey: ['goals'] })
-      toast('habit logged for today ✓')
+      toast('Habit logged for today ✓')
     },
   })
 
@@ -125,7 +125,7 @@ export default function GoalDetail() {
     },
     onSuccess: (_data, { linked }) => {
       qc.invalidateQueries({ queryKey: ['goal', id] })
-      toast(linked ? 'task unlinked' : 'task linked')
+      toast(linked ? 'Task unlinked' : 'Task linked')
     },
   })
 
@@ -135,7 +135,7 @@ export default function GoalDetail() {
     },
     onSuccess: (_data, is_shared) => {
       qc.invalidateQueries({ queryKey: ['goal', id] })
-      toast(is_shared ? 'goal is now public' : 'goal is now private')
+      toast(is_shared ? 'Goal is now public' : 'Goal is now private')
     },
   })
 
@@ -160,7 +160,7 @@ export default function GoalDetail() {
       qc.invalidateQueries({ queryKey: ['goal', id] })
       qc.invalidateQueries({ queryKey: ['goals'] })
       setEditing(false)
-      toast('goal updated')
+      toast('Goal updated')
     },
   })
 
@@ -173,12 +173,12 @@ export default function GoalDetail() {
 
   return (
     <div>
-      <Header title={editing ? 'edit goal' : goal.name} />
+      <Header title={editing ? 'Edit goal' : goal.name} />
 
       {editing ? (
         <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 16 }}>
           <input
-            placeholder="goal name"
+            placeholder="Goal name"
             value={editName}
             onChange={e => setEditName(e.target.value)}
             required
@@ -186,7 +186,7 @@ export default function GoalDetail() {
           {goal.type === 'count' && (
             <input
               type="number"
-              placeholder="target number (optional)"
+              placeholder="Target number (optional)"
               value={editTarget}
               onChange={e => setEditTarget(e.target.value)}
               min="1"
@@ -199,9 +199,9 @@ export default function GoalDetail() {
               disabled={editGoal.isPending || !editName.trim()}
               style={{ flex: 1 }}
             >
-              {editGoal.isPending ? '…' : 'save'}
+              {editGoal.isPending ? '…' : 'Save'}
             </button>
-            <button onClick={() => setEditing(false)}>cancel</button>
+            <button onClick={() => setEditing(false)}>Cancel</button>
           </div>
         </div>
       ) : (
@@ -213,13 +213,13 @@ export default function GoalDetail() {
               checked={goal.is_shared}
               onChange={e => toggleShared.mutate(e.target.checked)}
             />
-            shared
+            Shared
           </label>
           <button
             onClick={() => { setEditName(goal.name); setEditTarget(goal.target_count?.toString() ?? ''); setEditing(true) }}
             style={{ marginLeft: 'auto', fontSize: 13 }}
           >
-            edit
+            Edit
           </button>
         </div>
       )}
@@ -241,7 +241,7 @@ export default function GoalDetail() {
             onClick={() => logHabit.mutate()}
             disabled={loggedToday || logHabit.isPending}
           >
-            {loggedToday ? 'logged today ✓' : 'log today'}
+            {loggedToday ? 'Logged today ✓' : 'Log today'}
           </button>
         </div>
       )}
@@ -264,18 +264,18 @@ export default function GoalDetail() {
           </ul>
           <form onSubmit={e => { e.preventDefault(); if (newMilestone) addMilestone.mutate(newMilestone) }}>
             <input
-              placeholder="add milestone"
+              placeholder="Add milestone"
               value={newMilestone}
               onChange={e => setNewMilestone(e.target.value)}
             />
-            <button type="submit" disabled={addMilestone.isPending}>add</button>
+            <button type="submit" disabled={addMilestone.isPending}>Add</button>
           </form>
         </div>
       )}
 
       {/* linked tasks */}
       <div>
-        <h2>linked tasks</h2>
+        <h2>Linked tasks</h2>
         <ul>
           {allTasks.map(task => {
             const linked = linkedIds.has(task.id)
@@ -292,7 +292,7 @@ export default function GoalDetail() {
               </li>
             )
           })}
-          {allTasks.length === 0 && <p>no tasks yet</p>}
+          {allTasks.length === 0 && <p>No tasks yet</p>}
         </ul>
       </div>
 
@@ -303,11 +303,11 @@ export default function GoalDetail() {
           style={{ width: '100%' }}
           disabled={deleteGoal.isPending}
           onClick={() => {
-            if (!confirm('delete this goal and all its data? this cannot be undone.')) return
+            if (!confirm('Delete this goal and all its data? This cannot be undone.')) return
             deleteGoal.mutate()
           }}
         >
-          {deleteGoal.isPending ? '…' : 'delete goal'}
+          {deleteGoal.isPending ? '…' : 'Delete goal'}
         </button>
       </div>
     </div>

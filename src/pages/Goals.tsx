@@ -54,7 +54,7 @@ export default function Goals() {
 
   return (
     <div>
-      <button className="btn-primary" onClick={() => navigate('/goals/new')}>+ new goal</button>
+      <button className="btn-primary" onClick={() => navigate('/goals/new')}>+ New goal</button>
 
       <ul>
         {goals.map(goal => {
@@ -79,7 +79,7 @@ export default function Goals() {
             </li>
           )
         })}
-        {goals.length === 0 && <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '32px 0' }}>no goals yet</p>}
+        {goals.length === 0 && <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '32px 0' }}>No goals yet</p>}
       </ul>
     </div>
   )

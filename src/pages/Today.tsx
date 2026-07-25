@@ -80,7 +80,7 @@ export default function Today() {
     },
     onSuccess: (_data, { done }) => {
       qc.invalidateQueries({ queryKey: ['today'] })
-      toast(done ? 'task unchecked' : 'task done ✓')
+      toast(done ? 'Task unchecked' : 'Task done ✓')
     },
   })
 
@@ -122,11 +122,11 @@ export default function Today() {
             </li>
           )
         })}
-        {schedules.length === 0 && <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '32px 0' }}>no tasks scheduled for today</p>}
+        {schedules.length === 0 && <p style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '32px 0' }}>No tasks scheduled for today</p>}
       </ul>
 
       <div style={{ padding: '16px 0' }}>
-        <button onClick={() => navigate('/tasks')} style={{ width: '100%' }}>manage tasks</button>
+        <button onClick={() => navigate('/tasks')} style={{ width: '100%' }}>Manage tasks</button>
       </div>
     </div>
   )

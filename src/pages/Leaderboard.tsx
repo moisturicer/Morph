@@ -80,8 +80,8 @@ export default function Leaderboard() {
       <Header title="leaderboard" />
 
       <div>
-        <button onClick={() => setSortBy('streak')} disabled={sortBy === 'streak'}>streak</button>
-        <button onClick={() => setSortBy('completion')} disabled={sortBy === 'completion'}>completion</button>
+        <button onClick={() => setSortBy('streak')} disabled={sortBy === 'streak'}>Streak</button>
+        <button onClick={() => setSortBy('completion')} disabled={sortBy === 'completion'}>Completion</button>
       </div>
 
       <ol>
@@ -96,7 +96,7 @@ export default function Leaderboard() {
             <span>{sortBy === 'streak' ? `${streak} day streak` : `${completionRate}%`}</span>
           </li>
         ))}
-        {sorted.length === 0 && <p>follow people to see them here</p>}
+        {sorted.length === 0 && <p>Follow people to see them here</p>}
       </ol>
     </div>
   )

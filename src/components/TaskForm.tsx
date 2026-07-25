@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-const DAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat']
+const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 
 const ERR_STYLE: React.CSSProperties = {
   minHeight: 18, margin: '4px 0 0', fontSize: 12,
@@ -24,8 +24,8 @@ interface Props {
 }
 
 function validate(name: string, category: string) {
-  const n = name && name.length > 100 ? 'max 100 characters' : ''
-  const c = category && category.length > 50 ? 'max 50 characters' : ''
+  const n = name && name.length > 100 ? 'Max 100 characters' : ''
+  const c = category && category.length > 50 ? 'Max 50 characters' : ''
   return { n, c }
 }
 
@@ -67,7 +67,7 @@ export default function TaskForm({ initial, onSubmit, loading }: Props) {
     <form onSubmit={handleSubmit} style={{ gap: 0 }}>
       <div style={{ marginBottom: 10 }}>
         <input
-          placeholder="task name"
+          placeholder="Task name"
           value={name}
           onChange={e => { setName(e.target.value); touch('name') }}
           style={touched.name && errs.n ? { borderColor: '#dc2626' } : {}}
@@ -77,7 +77,7 @@ export default function TaskForm({ initial, onSubmit, loading }: Props) {
       </div>
       <div style={{ marginBottom: 10 }}>
         <input
-          placeholder="category"
+          placeholder="Category"
           value={category}
           onChange={e => { setCategory(e.target.value); touch('category') }}
           style={touched.category && errs.c ? { borderColor: '#dc2626' } : {}}
@@ -87,7 +87,7 @@ export default function TaskForm({ initial, onSubmit, loading }: Props) {
       </div>
 
       <div>
-        <p>time slots</p>
+        <p>Time slots</p>
         {schedules.map((s, i) => (
           <div key={i}>
             <select
@@ -111,21 +111,21 @@ export default function TaskForm({ initial, onSubmit, loading }: Props) {
                 })
               }
             >
-              <option value="">no reminder</option>
+              <option value="">No reminder</option>
               <option value="5">5 min before</option>
               <option value="10">10 min before</option>
               <option value="15">15 min before</option>
               <option value="30">30 min before</option>
               <option value="60">1 hr before</option>
             </select>
-            <button type="button" onClick={() => removeSlot(i)}>remove</button>
+            <button type="button" onClick={() => removeSlot(i)}>Remove</button>
           </div>
         ))}
-        <button type="button" onClick={addSlot}>+ add time slot</button>
+        <button type="button" onClick={addSlot}>+ Add time slot</button>
       </div>
 
       <button className="btn-primary" type="submit" disabled={loading} style={{ width: '100%', marginTop: 4 }}>
-        {loading ? '…' : 'save'}
+        {loading ? '…' : 'Save'}
       </button>
     </form>
   )

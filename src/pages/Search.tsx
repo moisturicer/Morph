@@ -63,14 +63,14 @@ export default function Search() {
   return (
     <div>
       <input
-        placeholder="search by username"
+        placeholder="Search by username"
         value={term}
         onChange={e => setTerm(e.target.value)}
         autoFocus
       />
 
-      {debouncedTerm.length >= 2 && isLoading && <p>searching...</p>}
-      {isError && <p>search failed — try again</p>}
+      {debouncedTerm.length >= 2 && isLoading && <p>Searching...</p>}
+      {isError && <p>Search failed — try again</p>}
 
       {data && (
         <ul>
@@ -89,12 +89,12 @@ export default function Search() {
                   onClick={() => follow.mutate({ targetId: profile.id, isFollowing })}
                   disabled={follow.isPending}
                 >
-                  {isFollowing ? 'unfollow' : 'follow'}
+                  {isFollowing ? 'Unfollow' : 'Follow'}
                 </button>
               </li>
             )
           })}
-          {data.results.length === 0 && <p>no users found</p>}
+          {data.results.length === 0 && <p>No users found</p>}
         </ul>
       )}
     </div>

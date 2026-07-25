@@ -18,10 +18,10 @@ function validate(mode: Mode, username: string, email: string, password: string)
     ? '3–30 characters: lowercase, numbers, underscores only'
     : ''
   const e = email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)
-    ? 'enter a valid email address'
+    ? 'Enter a valid email address'
     : ''
   const p = mode === 'signup' && password && password.length < 8
-    ? 'at least 8 characters'
+    ? 'At least 8 characters'
     : ''
   return { u, e, p }
 }
@@ -60,7 +60,7 @@ export default function Login() {
     setInfo(null)
     setTouched({ username: true, email: true, password: true })
 
-    if (!captchaToken) { setServerError('please complete the captcha'); return }
+    if (!captchaToken) { setServerError('Please complete the captcha'); return }
     if (errs.u || errs.e || errs.p) return
 
     setLoading(true)
@@ -71,7 +71,7 @@ export default function Login() {
         options: { data: { username, display_name: username }, captchaToken },
       })
       if (error) setServerError(error.message)
-      else setInfo('check your email to confirm your account')
+      else setInfo('Check your email to confirm your account')
     } else if (mode === 'login') {
       const { error } = await supabase.auth.signInWithPassword({
         email, password, options: { captchaToken },
@@ -84,7 +84,7 @@ export default function Login() {
         captchaToken,
       })
       if (error) setServerError(error.message)
-      else setInfo('password reset link sent — check your email')
+      else setInfo('Password reset link sent — check your email')
     }
 
     captchaRef.current?.resetCaptcha()
@@ -104,7 +104,7 @@ export default function Login() {
           background: 'var(--grad-accent)', fontSize: 26, marginBottom: 16,
         }}>🦋</div>
         <h1 style={{ margin: 0, fontSize: 28 }}>
-          {mode === 'login' ? 'welcome back' : mode === 'signup' ? 'start your journey' : 'reset password'}
+          {mode === 'login' ? 'Welcome back' : mode === 'signup' ? 'Start your journey' : 'Reset password'}
         </h1>
         <p style={{ color: 'var(--text-muted)', fontSize: 14, marginTop: 6 }}>morph · build habits, become</p>
       </div>
@@ -113,7 +113,7 @@ export default function Login() {
         {mode === 'signup' && (
           <div style={{ marginBottom: 10 }}>
             <input
-              placeholder="username"
+              placeholder="Username"
               value={username}
               onChange={e => { setUsername(e.target.value); touch('username') }}
               style={touched.username && errs.u ? { borderColor: '#dc2626' } : {}}
@@ -126,7 +126,7 @@ export default function Login() {
         <div style={{ marginBottom: 10 }}>
           <input
             type="email"
-            placeholder="email"
+            placeholder="Email"
             value={email}
             onChange={e => { setEmail(e.target.value); touch('email') }}
             style={touched.email && errs.e ? { borderColor: '#dc2626' } : {}}
@@ -138,7 +138,7 @@ export default function Login() {
         {mode !== 'reset' && (
           <div style={{ marginBottom: 10 }}>
             <PasswordInput
-              placeholder="password"
+              placeholder="Password"
               value={password}
               onChange={v => { setPassword(v); touch('password') }}
               invalid={touched.password && !!errs.p}
@@ -174,7 +174,7 @@ export default function Login() {
 
         <button className="btn-primary" type="submit" disabled={loading}
           style={{ width: '100%', padding: '13px 18px', fontSize: 15, marginTop: 8 }}>
-          {loading ? '…' : mode === 'login' ? 'sign in' : mode === 'signup' ? 'create account' : 'send reset link'}
+          {loading ? '…' : mode === 'login' ? 'Sign in' : mode === 'signup' ? 'Create account' : 'Send reset link'}
         </button>
       </form>
 
@@ -182,7 +182,7 @@ export default function Login() {
         {mode !== 'login' && (
           <button type="button" onClick={() => switchMode('login')}
             style={{ background: 'none', border: 'none', color: 'var(--accent)', fontSize: 14, cursor: 'pointer' }}>
-            ← back to sign in
+            ← Back to sign in
           </button>
         )}
         {mode === 'login' && (

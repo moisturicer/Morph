@@ -8,9 +8,9 @@ import Header from '../components/Header'
 import type { GoalType } from '../types'
 
 const TYPES: { value: GoalType; label: string; description: string }[] = [
-  { value: 'milestone', label: 'milestone',    description: 'a list of steps to complete in order' },
-  { value: 'count',     label: 'count',        description: 'reach a specific number (books, workouts…)' },
-  { value: 'habit',     label: 'habit',        description: 'track an ongoing daily practice' },
+  { value: 'milestone', label: 'Milestone',    description: 'A list of steps to complete in order' },
+  { value: 'count',     label: 'Count',        description: 'Reach a specific number (books, workouts…)' },
+  { value: 'habit',     label: 'Habit',        description: 'Track an ongoing daily practice' },
 ]
 
 const ERR_STYLE: React.CSSProperties = {
@@ -21,7 +21,7 @@ const ERR_STYLE: React.CSSProperties = {
 function validate(name: string, type: GoalType, targetCount: string) {
   const n = name && name.length > 100 ? 'max 100 characters' : ''
   const t = type === 'count' && targetCount && (isNaN(Number(targetCount)) || Number(targetCount) < 1)
-    ? 'must be a positive number' : ''
+    ? 'Must be a positive number' : ''
   return { n, t }
 }
 
@@ -66,12 +66,12 @@ export default function GoalNew() {
 
   return (
     <div>
-      <Header title="new goal" />
-      {create.isError && <p>something went wrong — try again</p>}
+      <Header title="New goal" />
+      {create.isError && <p>Something went wrong — try again</p>}
       <form onSubmit={e => { e.preventDefault(); setTouched({ name: true, targetCount: true }); if (!errs.n && !errs.t) create.mutate() }} style={{ gap: 0 }}>
         <div style={{ marginBottom: 10 }}>
           <input
-            placeholder="goal name"
+            placeholder="Goal name"
             value={name}
             onChange={e => { setName(e.target.value); touch('name') }}
             style={touched.name && errs.n ? { borderColor: '#dc2626' } : {}}
@@ -97,7 +97,7 @@ export default function GoalNew() {
           <div style={{ marginBottom: 10 }}>
             <input
               type="number"
-              placeholder="target number"
+              placeholder="Target number"
               value={targetCount}
               onChange={e => { setTargetCount(e.target.value); touch('targetCount') }}
               style={touched.targetCount && errs.t ? { borderColor: '#dc2626' } : {}}
@@ -112,10 +112,10 @@ export default function GoalNew() {
             checked={isShared}
             onChange={e => setIsShared(e.target.checked)}
           />
-          share on my public profile
+          Share on my public profile
         </label>
         <button className="btn-primary" type="submit" disabled={create.isPending} style={{ width: '100%' }}>
-          {create.isPending ? '…' : 'create goal'}
+          {create.isPending ? '…' : 'Create goal'}
         </button>
       </form>
     </div>

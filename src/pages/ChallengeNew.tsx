@@ -13,8 +13,8 @@ const ERR_STYLE: React.CSSProperties = {
 }
 
 function validate(title: string, startDate: string, endDate: string) {
-  const ti = title && title.length > 100 ? 'max 100 characters' : ''
-  const e = endDate && startDate && endDate <= startDate ? 'end date must be after start date' : ''
+  const ti = title && title.length > 100 ? 'Max 100 characters' : ''
+  const e = endDate && startDate && endDate <= startDate ? 'End date must be after start date' : ''
   return { ti, e }
 }
 
@@ -85,12 +85,12 @@ export default function ChallengeNew() {
 
   return (
     <div>
-      <Header title="new challenge" />
-      {create.isError && <p>something went wrong — try again</p>}
+      <Header title="New challenge" />
+      {create.isError && <p>Something went wrong — try again</p>}
       <form onSubmit={e => { e.preventDefault(); setTouched({ title: true, endDate: true }); if (!errs.ti && !errs.e) create.mutate() }} style={{ gap: 0 }}>
         <div style={{ marginBottom: 10 }}>
           <input
-            placeholder="challenge title"
+            placeholder="Challenge title"
             value={title}
             onChange={e => { setTitle(e.target.value); touch('title') }}
             style={touched.title && errs.ti ? { borderColor: '#dc2626' } : {}}
@@ -100,11 +100,11 @@ export default function ChallengeNew() {
         </div>
         <div style={{ marginBottom: 10 }}>
           <label>
-            start
+            Start
             <input type="date" value={startDate} min={today} onChange={e => setStartDate(e.target.value)} required />
           </label>
           <label>
-            end
+            End
             <input
               type="date"
               value={endDate}
@@ -118,7 +118,7 @@ export default function ChallengeNew() {
         </div>
         {mutuals.length > 0 && (
           <div>
-            <p>invite mutual follows</p>
+            <p>Invite mutual follows</p>
             {mutuals.map(profile => (
               <label key={profile.id} style={{ display: 'block' }}>
                 <input type="checkbox" checked={invited.has(profile.id)} onChange={() => toggleInvite(profile.id)} />
@@ -128,7 +128,7 @@ export default function ChallengeNew() {
           </div>
         )}
         <button className="btn-primary" type="submit" disabled={create.isPending} style={{ width: '100%' }}>
-          {create.isPending ? '…' : 'create challenge'}
+          {create.isPending ? '…' : 'Create challenge'}
         </button>
       </form>
     </div>

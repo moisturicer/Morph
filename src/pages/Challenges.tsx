@@ -39,14 +39,14 @@ export default function Challenges() {
   return (
     <div>
       <div style={{ display: 'flex', gap: 8 }}>
-        <button className="btn-primary" onClick={() => navigate('/challenges/new')}>+ new challenge</button>
-        <button onClick={() => navigate('/leaderboard')}>leaderboard</button>
+        <button className="btn-primary" onClick={() => navigate('/challenges/new')}>+ New challenge</button>
+        <button onClick={() => navigate('/leaderboard')}>Leaderboard</button>
       </div>
 
       <section>
-        <h2>active</h2>
+        <h2>Active</h2>
         {data.active.length === 0
-          ? <p>no active challenges</p>
+          ? <p>No active challenges</p>
           : <ul>
               {data.active.map(c => (
                 <li key={c.id} onClick={() => navigate(`/challenges/${c.id}`)} style={{ cursor: 'pointer' }}>
@@ -59,9 +59,9 @@ export default function Challenges() {
       </section>
 
       <section>
-        <h2>past</h2>
+        <h2>Past</h2>
         {data.past.length === 0
-          ? <p>no past challenges</p>
+          ? <p>No past challenges</p>
           : <ul>
               {data.past.map(c => (
                 <li key={c.id} onClick={() => navigate(`/challenges/${c.id}`)} style={{ cursor: 'pointer' }}>

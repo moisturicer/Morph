@@ -72,15 +72,15 @@ export default function TaskEdit() {
 
   return (
     <div>
-      <Header title="edit task" />
-      {update.isError && <p>something went wrong — try again</p>}
+      <Header title="Edit task" />
+      {update.isError && <p>Something went wrong — try again</p>}
       <TaskForm
         initial={initial}
         onSubmit={values => update.mutate(values)}
         loading={update.isPending}
       />
       <button className="btn-danger" onClick={() => remove.mutate()} disabled={remove.isPending} style={{ marginTop: 8, width: '100%' }}>
-        {remove.isPending ? '…' : 'delete task'}
+        {remove.isPending ? '…' : 'Delete task'}
       </button>
     </div>
   )
