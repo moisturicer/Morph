@@ -38,8 +38,8 @@ export default function TaskNew() {
 
   return (
     <div>
-      <Header title="new task" />
-      {create.isError && <p>something went wrong — try again</p>}
+      <Header title="New task" />
+      {create.isError && <p>Something went wrong — try again</p>}
       <TaskForm
         onSubmit={values => create.mutate(values)}
         loading={create.isPending}

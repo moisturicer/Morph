@@ -10,9 +10,9 @@ import PasswordInput from '../components/PasswordInput'
 import type { ThemePref } from '../types'
 
 const THEMES: { value: ThemePref; label: string }[] = [
-  { value: 'system', label: 'system default' },
-  { value: 'light',  label: 'light' },
-  { value: 'dark',   label: 'dark' },
+  { value: 'system', label: 'System default' },
+  { value: 'light',  label: 'Light' },
+  { value: 'dark',   label: 'Dark' },
 ]
 
 const ERR_STYLE: React.CSSProperties = {
@@ -21,8 +21,8 @@ const ERR_STYLE: React.CSSProperties = {
 }
 
 function validatePw(newPassword: string, confirmPassword: string) {
-  const p = newPassword && newPassword.length < 8 ? 'at least 8 characters' : ''
-  const c = confirmPassword && newPassword && confirmPassword !== newPassword ? 'passwords do not match' : ''
+  const p = newPassword && newPassword.length < 8 ? 'At least 8 characters' : ''
+  const c = confirmPassword && newPassword && confirmPassword !== newPassword ? 'Passwords do not match' : ''
   return { p, c }
 }
 
@@ -70,7 +70,7 @@ export default function Settings() {
     },
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['settings'] })
-      toast('theme updated')
+      toast('Theme updated')
     },
   })
 
@@ -86,7 +86,7 @@ export default function Settings() {
     setNewPassword('')
     setConfirmPassword('')
     setPwTouched({ newPassword: false, confirmPassword: false })
-    toast('password updated')
+    toast('Password updated')
   }
 
   async function exportData() {
@@ -111,7 +111,7 @@ export default function Settings() {
     a.download = `morph-export-${new Date().toISOString().split('T')[0]}.json`
     a.click()
     URL.revokeObjectURL(url)
-    toast('data exported')
+    toast('Data exported')
   }
 
   if (isLoading || !data) return <PageLoading />
@@ -122,17 +122,17 @@ export default function Settings() {
       <Header title="settings" />
 
       <section>
-        <h2>account</h2>
+        <h2>Account</h2>
         <p>email: {data.email}</p>
         <p>username: @{data.username}</p>
       </section>
 
       <section>
-        <h2>change password</h2>
+        <h2>Change password</h2>
         <form onSubmit={changePassword} style={{ gap: 0 }}>
           <div style={{ marginBottom: 10 }}>
             <PasswordInput
-              placeholder="new password"
+              placeholder="New password"
               value={newPassword}
               onChange={v => { setNewPassword(v); touchPw('newPassword') }}
               invalid={pwTouched.newPassword && !!pwErrs.p}
@@ -142,7 +142,7 @@ export default function Settings() {
           </div>
           <div style={{ marginBottom: 10 }}>
             <PasswordInput
-              placeholder="confirm new password"
+              placeholder="Confirm new password"
               value={confirmPassword}
               onChange={v => { setConfirmPassword(v); touchPw('confirmPassword') }}
               invalid={pwTouched.confirmPassword && !!pwErrs.c}
@@ -152,13 +152,13 @@ export default function Settings() {
           </div>
           {pwServerError && <p style={{ color: '#dc2626', fontSize: 13, margin: '4px 0' }}>{pwServerError}</p>}
           <button className="btn-primary" type="submit" disabled={pwLoading} style={{ width: '100%' }}>
-            {pwLoading ? '…' : 'update password'}
+            {pwLoading ? '…' : 'Update password'}
           </button>
         </form>
       </section>
 
       <section>
-        <h2>theme</h2>
+        <h2>Theme</h2>
         {THEMES.map(t => (
           <label key={t.value}>
             <input
@@ -175,24 +175,24 @@ export default function Settings() {
       </section>
 
       <section>
-        <h2>export data</h2>
-        <p>download all your tasks, goals, and completions as JSON</p>
-        <button onClick={exportData} style={{ marginTop: 8 }}>export</button>
+        <h2>Export data</h2>
+        <p>Download all your tasks, goals, and completions as JSON</p>
+        <button onClick={exportData} style={{ marginTop: 8 }}>Export</button>
       </section>
 
       <section>
-        <h2>danger zone</h2>
-        <p>permanently delete your account and all your data. this cannot be undone.</p>
+        <h2>Danger zone</h2>
+        <p>Permanently delete your account and all your data. This cannot be undone.</p>
         <button
           className="btn-danger"
           style={{ marginTop: 10 }}
           onClick={async () => {
-            if (!confirm('delete your account? all your data will be permanently removed.')) return
+            if (!confirm('Delete your account? All your data will be permanently removed.')) return
             await supabase.rpc('delete_own_account')
             await supabase.auth.signOut()
           }}
         >
-          delete account
+          Delete account
         </button>
       </section>
     </div>

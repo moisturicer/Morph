@@ -72,7 +72,7 @@ export default function PublicProfile() {
   })
 
   if (isLoading || !data) return <PageLoading />
-  if (isError) return <PageError message="user not found" />
+  if (isError) return <PageError message="User not found" />
 
   const { profile, streak, sharedGoals, followerCount, followingCount, isFollowing, isOwnProfile, completionRate } = data
 
@@ -94,16 +94,16 @@ export default function PublicProfile() {
 
       {!isOwnProfile && (
         <button onClick={() => toggleFollow.mutate()} disabled={toggleFollow.isPending}>
-          {isFollowing ? 'unfollow' : 'follow'}
+          {isFollowing ? 'Unfollow' : 'Follow'}
         </button>
       )}
 
       <GrowthRing streak={streak} size={160} />
-      <p>completion rate (30d): {completionRate}%</p>
+      <p>Completion rate (30d): {completionRate}%</p>
 
       {sharedGoals.length > 0 && (
         <div>
-          <h2>shared goals</h2>
+          <h2>Shared goals</h2>
           <ul>
             {sharedGoals.map(goal => {
               const done = goal.milestones.filter(m => m.is_completed).length

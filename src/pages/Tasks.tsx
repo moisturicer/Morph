@@ -43,7 +43,7 @@ export default function Tasks() {
 
   return (
     <div>
-      <button className="btn-primary" onClick={() => navigate('/tasks/new')}>+ new task</button>
+      <button className="btn-primary" onClick={() => navigate('/tasks/new')}>+ New task</button>
 
       {Object.entries(grouped).map(([category, items]) => (
         <div key={category}>
@@ -56,16 +56,16 @@ export default function Tasks() {
                   onClick={() => togglePause.mutate({ id: task.id, is_paused: !task.is_paused })}
                   disabled={togglePause.isPending}
                 >
-                  {task.is_paused ? 'resume' : 'pause'}
+                  {task.is_paused ? 'Resume' : 'Pause'}
                 </button>
-                <button onClick={() => navigate(`/tasks/${task.id}/edit`)}>edit</button>
+                <button onClick={() => navigate(`/tasks/${task.id}/edit`)}>Edit</button>
               </li>
             ))}
           </ul>
         </div>
       ))}
 
-      {tasks.length === 0 && <p>no tasks yet</p>}
+      {tasks.length === 0 && <p>No tasks yet</p>}
     </div>
   )
 }

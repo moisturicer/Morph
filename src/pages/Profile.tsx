@@ -23,7 +23,7 @@ export default function Profile() {
   const [displayName, setDisplayName] = useState('')
   const [dnTouched, setDnTouched] = useState(false)
 
-  const dnErr = displayName.length > 60 ? 'max 60 characters' : ''
+  const dnErr = displayName.length > 60 ? 'Max 60 characters' : ''
 
   const ERR_STYLE: React.CSSProperties = {
     minHeight: 18, margin: '4px 0 0', fontSize: 12,
@@ -83,7 +83,7 @@ export default function Profile() {
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['profile-own'] })
       setEditing(false)
-      toast('profile saved')
+      toast('Profile saved')
     },
   })
 
@@ -117,7 +117,7 @@ export default function Profile() {
       {/* shared goals */}
       {sharedGoals.length > 0 && (
         <section>
-          <h2>shared goals</h2>
+          <h2>Shared goals</h2>
           <ul>
             {sharedGoals.map(goal => {
               const total = goal.milestones.length
@@ -140,7 +140,7 @@ export default function Profile() {
           <div style={{ display: 'flex', flexDirection: 'column', gap: 0 }}>
             <div style={{ marginBottom: 10 }}>
               <input
-                placeholder="display name"
+                placeholder="Display name"
                 value={displayName}
                 onChange={e => { setDisplayName(e.target.value); setDnTouched(true) }}
                 style={dnTouched && dnErr ? { borderColor: '#dc2626' } : {}}
@@ -149,18 +149,18 @@ export default function Profile() {
             </div>
             <div style={{ display: 'flex', gap: 8 }}>
               <button className="btn-primary" onClick={() => saveProfile.mutate()} disabled={saveProfile.isPending || !!dnErr}>
-                {saveProfile.isPending ? '…' : 'save'}
+                {saveProfile.isPending ? '…' : 'Save'}
               </button>
-              <button onClick={() => { setEditing(false); setDnTouched(false) }}>cancel</button>
+              <button onClick={() => { setEditing(false); setDnTouched(false) }}>Cancel</button>
             </div>
           </div>
         ) : (
           <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
             <button onClick={() => { setDisplayName(profile.display_name ?? ''); setEditing(true) }}>
-              edit profile
+              Edit profile
             </button>
-            <button onClick={() => navigate('/settings')}>settings</button>
-            <button className="btn-danger" onClick={signOut}>sign out</button>
+            <button onClick={() => navigate('/settings')}>Settings</button>
+            <button className="btn-danger" onClick={signOut}>Sign out</button>
           </div>
         )}
       </section>

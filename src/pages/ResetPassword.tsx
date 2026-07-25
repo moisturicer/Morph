@@ -11,8 +11,8 @@ const ERR_STYLE: React.CSSProperties = {
 }
 
 function validate(password: string, confirm: string) {
-  const p = password && password.length < 8 ? 'at least 8 characters' : ''
-  const c = confirm && password && confirm !== password ? 'passwords do not match' : ''
+  const p = password && password.length < 8 ? 'At least 8 characters' : ''
+  const c = confirm && password && confirm !== password ? 'Passwords do not match' : ''
   return { p, c }
 }
 
@@ -56,14 +56,14 @@ export default function ResetPassword() {
           width: 56, height: 56, borderRadius: '50%',
           background: 'var(--grad-accent)', fontSize: 26, marginBottom: 16,
         }}>🦋</div>
-        <h1 style={{ margin: 0, fontSize: 28 }}>set new password</h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: 14, marginTop: 6 }}>choose something strong</p>
+        <h1 style={{ margin: 0, fontSize: 28 }}>Set new password</h1>
+        <p style={{ color: 'var(--text-muted)', fontSize: 14, marginTop: 6 }}>Choose something strong</p>
       </div>
 
       <form onSubmit={handleSubmit} style={{ gap: 0 }}>
         <div style={{ marginBottom: 10 }}>
           <PasswordInput
-            placeholder="new password"
+            placeholder="New password"
             value={password}
             onChange={v => { setPassword(v); touch('password') }}
             invalid={touched.password && !!errs.p}
@@ -74,7 +74,7 @@ export default function ResetPassword() {
         </div>
         <div style={{ marginBottom: 10 }}>
           <PasswordInput
-            placeholder="confirm new password"
+            placeholder="Confirm new password"
             value={confirm}
             onChange={v => { setConfirm(v); touch('confirm') }}
             invalid={touched.confirm && !!errs.c}
@@ -85,7 +85,7 @@ export default function ResetPassword() {
         {serverError && <p style={{ color: '#dc2626', fontSize: 13, margin: '4px 0' }}>{serverError}</p>}
         <button className="btn-primary" type="submit" disabled={loading}
           style={{ width: '100%', padding: '13px 18px', fontSize: 15 }}>
-          {loading ? '…' : 'update password'}
+          {loading ? '…' : 'Update password'}
         </button>
       </form>
     </div>

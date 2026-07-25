@@ -60,13 +60,13 @@ export default function Followers() {
               </span>
               {!isMe && (
                 <button onClick={() => toggleFollow.mutate({ targetId: profile.id, isFollowing })} disabled={toggleFollow.isPending}>
-                  {isFollowing ? 'unfollow' : 'follow'}
+                  {isFollowing ? 'Unfollow' : 'Follow'}
                 </button>
               )}
             </li>
           )
         })}
-        {data.followers.length === 0 && <p>no followers yet</p>}
+        {data.followers.length === 0 && <p>No followers yet</p>}
       </ul>
     </div>
   )
