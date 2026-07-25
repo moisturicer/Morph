@@ -13,6 +13,18 @@ const TYPES: { value: GoalType; label: string; description: string }[] = [
   { value: 'habit',     label: 'habit',        description: 'track an ongoing daily practice' },
 ]
 
+const ERR_STYLE: React.CSSProperties = {
+  minHeight: 18, margin: '4px 0 0', fontSize: 12,
+  color: '#dc2626', lineHeight: 1.4,
+}
+
+function validate(name: string, type: GoalType, targetCount: string) {
+  const n = name && name.length > 100 ? 'max 100 characters' : ''
+  const t = type === 'count' && targetCount && (isNaN(Number(targetCount)) || Number(targetCount) < 1)
+    ? 'must be a positive number' : ''
+  return { n, t }
+}
+
 export default function GoalNew() {
   const qc = useQueryClient()
   const navigate = useNavigate()
@@ -20,6 +32,13 @@ export default function GoalNew() {
   const [type, setType] = useState<GoalType>('milestone')
   const [targetCount, setTargetCount] = useState('')
   const [isShared, setIsShared] = useState(false)
+  const [touched, setTouched] = useState({ name: false, targetCount: false })
+
+  const errs = validate(name, type, targetCount)
+
+  function touch(field: keyof typeof touched) {
+    setTouched(t => ({ ...t, [field]: true }))
+  }
 
   const create = useMutation({
     mutationFn: async () => {
@@ -49,14 +68,18 @@ export default function GoalNew() {
     <div>
       <Header title="new goal" />
       {create.isError && <p>something went wrong — try again</p>}
-      <form onSubmit={e => { e.preventDefault(); create.mutate() }}>
-        <input
-          placeholder="goal name"
-          value={name}
-          onChange={e => setName(e.target.value)}
-          required
-        />
-        <div>
+      <form onSubmit={e => { e.preventDefault(); setTouched({ name: true, targetCount: true }); if (!errs.n && !errs.t) create.mutate() }} style={{ gap: 0 }}>
+        <div style={{ marginBottom: 10 }}>
+          <input
+            placeholder="goal name"
+            value={name}
+            onChange={e => { setName(e.target.value); touch('name') }}
+            style={touched.name && errs.n ? { borderColor: '#dc2626' } : {}}
+            required
+          />
+          <p style={ERR_STYLE}>{touched.name ? errs.n : ''}</p>
+        </div>
+        <div style={{ marginBottom: 10 }}>
           {TYPES.map(t => (
             <label key={t.value} style={{ display: 'block' }}>
               <input
@@ -71,13 +94,17 @@ export default function GoalNew() {
           ))}
         </div>
         {type === 'count' && (
-          <input
-            type="number"
-            placeholder="target number"
-            value={targetCount}
-            onChange={e => setTargetCount(e.target.value)}
-            min="1"
-          />
+          <div style={{ marginBottom: 10 }}>
+            <input
+              type="number"
+              placeholder="target number"
+              value={targetCount}
+              onChange={e => { setTargetCount(e.target.value); touch('targetCount') }}
+              style={touched.targetCount && errs.t ? { borderColor: '#dc2626' } : {}}
+              min="1"
+            />
+            <p style={ERR_STYLE}>{touched.targetCount ? errs.t : ''}</p>
+          </div>
         )}
         <label>
           <input
