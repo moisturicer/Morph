@@ -1,9 +1,10 @@
-// search users by username, follow from results
+// find friends by username
 
 import { useState, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
+import Header from '../components/Header'
 import type { Profile } from '../types'
 
 export default function Search() {
@@ -23,24 +24,24 @@ export default function Search() {
       const { data: { user } } = await supabase.auth.getUser()
       if (!user) throw new Error('not authenticated')
 
-      const [resultsRes, followingRes] = await Promise.all([
+      const [resultsRes, followingRes, followersRes] = await Promise.all([
         supabase
           .from('profiles')
           .select('*')
           .ilike('username', `%${debouncedTerm}%`)
           .neq('id', user.id)
           .limit(20),
-        supabase
-          .from('follows')
-          .select('following_id')
-          .eq('follower_id', user.id),
+        supabase.from('follows').select('following_id').eq('follower_id', user.id),
+        supabase.from('follows').select('follower_id').eq('following_id', user.id),
       ])
 
       const followingIds = new Set(followingRes.data?.map(f => f.following_id) ?? [])
+      const followerIds  = new Set(followersRes.data?.map(f => f.follower_id)  ?? [])
       return {
         currentUserId: user.id,
         results: (resultsRes.data ?? []) as Profile[],
         followingIds,
+        followerIds,
       }
     },
     enabled: debouncedTerm.length >= 2,
@@ -62,6 +63,7 @@ export default function Search() {
 
   return (
     <div>
+      <Header title="Find friends" />
       <input
         placeholder="Search by username"
         value={term}
@@ -76,6 +78,8 @@ export default function Search() {
         <ul>
           {data.results.map(profile => {
             const isFollowing = data.followingIds.has(profile.id)
+            const isFriend    = isFollowing && data.followerIds.has(profile.id)
+            const isPending   = isFollowing && !data.followerIds.has(profile.id)
             return (
               <li key={profile.id}>
                 <span
@@ -87,9 +91,11 @@ export default function Search() {
                 </span>
                 <button
                   onClick={() => follow.mutate({ targetId: profile.id, isFollowing })}
-                  disabled={follow.isPending}
+                  disabled={follow.isPending || isPending}
+                  className={!isFollowing ? 'btn-primary' : ''}
+                  style={isPending ? { opacity: 0.6, fontSize: 13 } : { fontSize: 13 }}
                 >
-                  {isFollowing ? 'Unfollow' : 'Follow'}
+                  {isFriend ? 'Unfriend' : isPending ? 'Pending' : 'Add friend'}
                 </button>
               </li>
             )
