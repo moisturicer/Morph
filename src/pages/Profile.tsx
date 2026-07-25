@@ -1,6 +1,7 @@
 // own profile: stats, shared goals, edit display name, sign out
 
 import { useState, useEffect } from 'react'
+import { Bell } from 'lucide-react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useNavigate } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
@@ -60,6 +61,7 @@ export default function Profile() {
       const followingIds = new Set(followingRes.data?.map(f => f.following_id) ?? [])
       const followerIds = followersRes.data?.map(f => f.follower_id) ?? []
       const friendCount = followerIds.filter(id => followingIds.has(id)).length
+      const notifCount  = followerIds.filter(id => !followingIds.has(id)).length
 
       if (!profileRes.data) throw new Error('profile not found')
 
@@ -70,6 +72,7 @@ export default function Profile() {
         sharedGoals: (sharedGoalsRes.data ?? []) as GoalWithMilestones[],
         activeDays,
         friendCount,
+        notifCount,
       }
     },
   })
@@ -101,21 +104,43 @@ export default function Profile() {
   if (isLoading || !data) return <PageLoading />
   if (isError) return <PageError />
 
-  const { profile, streak, sharedGoals, activeDays, friendCount } = data
+  const { profile, streak, sharedGoals, activeDays, friendCount, notifCount } = data
 
   return (
     <div>
+      {/* notification bell */}
+      <div style={{ display: 'flex', justifyContent: 'flex-end', paddingTop: 12 }}>
+        <button
+          onClick={() => navigate('/notifications')}
+          style={{ position: 'relative', background: 'none', border: 'none', color: 'var(--text-muted)', cursor: 'pointer', padding: 6, display: 'flex' }}
+          aria-label="Notifications"
+        >
+          <Bell size={22} />
+          {notifCount > 0 && (
+            <span style={{
+              position: 'absolute', top: 2, right: 2,
+              width: 16, height: 16, borderRadius: '50%',
+              background: '#dc2626', color: '#fff',
+              fontSize: 10, fontWeight: 700,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+              lineHeight: 1,
+            }}>
+              {notifCount > 9 ? '9+' : notifCount}
+            </span>
+          )}
+        </button>
+      </div>
+
       {/* hero */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '24px 0 8px' }}>
-        <div className="avatar-placeholder" style={{ width: 64, height: 64, fontSize: 26, flexShrink: 0 }}>
-          {(profile.display_name ?? profile.username).charAt(0).toUpperCase()}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 20, padding: '12px 0 8px' }}>
+        <div className="avatar-placeholder" style={{ width: 84, height: 84, fontSize: 34, flexShrink: 0 }}>
+          {profile.username.charAt(0).toUpperCase()}
         </div>
         <div>
-          <h1 style={{ margin: 0, fontSize: 20 }}>{profile.display_name ?? profile.username}</h1>
-          <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '2px 0 4px' }}>@{profile.username}</p>
+          <h1 style={{ margin: 0, fontSize: 24 }}>@{profile.username}</h1>
           <button
             onClick={() => navigate(`/u/${profile.username}/friends`)}
-            style={{ background: 'none', border: 'none', padding: 0, color: 'var(--accent)', fontSize: 13, cursor: 'pointer', fontWeight: 600 }}
+            style={{ background: 'none', border: 'none', padding: '6px 0 0', color: 'var(--accent)', fontSize: 15, cursor: 'pointer', fontWeight: 700, display: 'block' }}
           >
             {friendCount} {friendCount === 1 ? 'friend' : 'friends'}
           </button>

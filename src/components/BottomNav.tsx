@@ -20,7 +20,7 @@ export default function BottomNav() {
           <span>{label}</span>
         </NavLink>
       ))}
-      <button className="nav-plus" onClick={() => navigate('/tasks/new')} aria-label="New task">
+      <button className="nav-plus" onClick={() => navigate('/add')} aria-label="Add task or goal">
         <Plus size={26} />
       </button>
       {RIGHT_TABS.map(({ to, icon: Icon, label }) => (

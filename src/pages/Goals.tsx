@@ -54,8 +54,6 @@ export default function Goals() {
 
   return (
     <div>
-      <button className="btn-primary" onClick={() => navigate('/goals/new')}>+ New goal</button>
-
       <ul>
         {goals.map(goal => {
           const pct = progress(goal)

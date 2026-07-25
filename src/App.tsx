@@ -24,6 +24,8 @@ import ChallengeDetail from './pages/ChallengeDetail'
 import Leaderboard from './pages/Leaderboard'
 import Profile from './pages/Profile'
 import Settings from './pages/Settings'
+import Add from './pages/Add'
+import Notifications from './pages/Notifications'
 
 export default function App() {
   const [session, setSession] = useState<Session | null | undefined>(undefined)
@@ -79,6 +81,8 @@ export default function App() {
           <Route path="/challenges/new" element={<ChallengeNew />} />
           <Route path="/challenges/:id" element={<ChallengeDetail />} />
           <Route path="/leaderboard" element={<Leaderboard />} />
+          <Route path="/add" element={<Add />} />
+          <Route path="/notifications" element={<Notifications />} />
           <Route path="/profile" element={<Profile />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/reset-password" element={<ResetPassword />} />
