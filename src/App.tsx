@@ -17,6 +17,7 @@ import Search from './pages/Search'
 import PublicProfile from './pages/PublicProfile'
 import Followers from './pages/Followers'
 import Following from './pages/Following'
+import Friends from './pages/Friends'
 import Challenges from './pages/Challenges'
 import ChallengeNew from './pages/ChallengeNew'
 import ChallengeDetail from './pages/ChallengeDetail'
@@ -73,6 +74,7 @@ export default function App() {
           <Route path="/u/:username" element={<PublicProfile />} />
           <Route path="/u/:username/followers" element={<Followers />} />
           <Route path="/u/:username/following" element={<Following />} />
+          <Route path="/u/:username/friends" element={<Friends />} />
           <Route path="/challenges" element={<Challenges />} />
           <Route path="/challenges/new" element={<ChallengeNew />} />
           <Route path="/challenges/:id" element={<ChallengeDetail />} />

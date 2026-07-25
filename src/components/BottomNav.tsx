@@ -1,19 +1,30 @@
-import { NavLink } from 'react-router-dom'
-import { Home, Target, Swords, Search, User } from 'lucide-react'
+import { NavLink, useNavigate } from 'react-router-dom'
+import { CheckSquare, Target, Swords, User, Plus } from 'lucide-react'
 
-const tabs = [
-  { to: '/',            icon: Home,   label: 'Today' },
-  { to: '/goals',       icon: Target, label: 'Goals' },
-  { to: '/challenges',  icon: Swords, label: 'Challenges' },
-  { to: '/search',      icon: Search, label: 'Search' },
-  { to: '/profile',     icon: User,   label: 'Profile' },
+const LEFT_TABS  = [
+  { to: '/',       icon: CheckSquare, label: 'Tasks' },
+  { to: '/goals',  icon: Target,      label: 'Goals' },
+]
+const RIGHT_TABS = [
+  { to: '/challenges', icon: Swords, label: 'Challenges' },
+  { to: '/profile',    icon: User,   label: 'Profile' },
 ]
 
 export default function BottomNav() {
+  const navigate = useNavigate()
   return (
     <nav className="bottom-nav">
-      {tabs.map(({ to, icon: Icon, label }) => (
+      {LEFT_TABS.map(({ to, icon: Icon, label }) => (
         <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => isActive ? 'active' : ''}>
+          <Icon size={22} />
+          <span>{label}</span>
+        </NavLink>
+      ))}
+      <button className="nav-plus" onClick={() => navigate('/tasks/new')} aria-label="New task">
+        <Plus size={26} />
+      </button>
+      {RIGHT_TABS.map(({ to, icon: Icon, label }) => (
+        <NavLink key={to} to={to} className={({ isActive }) => isActive ? 'active' : ''}>
           <Icon size={22} />
           <span>{label}</span>
         </NavLink>

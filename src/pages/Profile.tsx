@@ -39,7 +39,7 @@ export default function Profile() {
       const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000)
         .toISOString().split('T')[0]
 
-      const [profileRes, streakRes, sharedGoalsRes, activeDaysRes] = await Promise.all([
+      const [profileRes, streakRes, sharedGoalsRes, activeDaysRes, followingRes, followersRes] = await Promise.all([
         supabase.from('profiles').select('*').eq('id', user.id).single(),
         supabase.rpc('get_streak', { p_user_id: user.id }),
         supabase
@@ -52,9 +52,14 @@ export default function Profile() {
           .select('completed_on')
           .eq('user_id', user.id)
           .gte('completed_on', thirtyDaysAgo),
+        supabase.from('follows').select('following_id').eq('follower_id', user.id),
+        supabase.from('follows').select('follower_id').eq('following_id', user.id),
       ])
 
       const activeDays = new Set(activeDaysRes.data?.map(r => r.completed_on) ?? []).size
+      const followingIds = new Set(followingRes.data?.map(f => f.following_id) ?? [])
+      const followerIds = followersRes.data?.map(f => f.follower_id) ?? []
+      const friendCount = followerIds.filter(id => followingIds.has(id)).length
 
       if (!profileRes.data) throw new Error('profile not found')
 
@@ -64,6 +69,7 @@ export default function Profile() {
         streak: (streakRes.data as number) ?? 0,
         sharedGoals: (sharedGoalsRes.data ?? []) as GoalWithMilestones[],
         activeDays,
+        friendCount,
       }
     },
   })
@@ -95,17 +101,25 @@ export default function Profile() {
   if (isLoading || !data) return <PageLoading />
   if (isError) return <PageError />
 
-  const { profile, streak, sharedGoals, activeDays } = data
+  const { profile, streak, sharedGoals, activeDays, friendCount } = data
 
   return (
     <div>
       {/* hero */}
-      <div style={{ textAlign: 'center', padding: '24px 0 8px' }}>
-        <div className="avatar-placeholder" style={{ width: 80, height: 80, fontSize: 30, margin: '0 auto' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 16, padding: '24px 0 8px' }}>
+        <div className="avatar-placeholder" style={{ width: 64, height: 64, fontSize: 26, flexShrink: 0 }}>
           {(profile.display_name ?? profile.username).charAt(0).toUpperCase()}
         </div>
-        <h1 style={{ margin: '12px 0 2px', fontSize: 22 }}>{profile.display_name ?? profile.username}</h1>
-        <p style={{ color: 'var(--text-muted)', fontSize: 13 }}>@{profile.username}</p>
+        <div>
+          <h1 style={{ margin: 0, fontSize: 20 }}>{profile.display_name ?? profile.username}</h1>
+          <p style={{ color: 'var(--text-muted)', fontSize: 13, margin: '2px 0 4px' }}>@{profile.username}</p>
+          <button
+            onClick={() => navigate(`/u/${profile.username}/friends`)}
+            style={{ background: 'none', border: 'none', padding: 0, color: 'var(--accent)', fontSize: 13, cursor: 'pointer', fontWeight: 600 }}
+          >
+            {friendCount} {friendCount === 1 ? 'friend' : 'friends'}
+          </button>
+        </div>
       </div>
 
       {/* stats */}
@@ -159,6 +173,7 @@ export default function Profile() {
             <button onClick={() => { setDisplayName(profile.display_name ?? ''); setEditing(true) }}>
               Edit profile
             </button>
+            <button onClick={() => navigate('/search')}>Add friend</button>
             <button onClick={() => navigate('/settings')}>Settings</button>
             <button className="btn-danger" onClick={signOut}>Sign out</button>
           </div>

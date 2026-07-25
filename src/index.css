@@ -329,6 +329,34 @@ a:hover { text-decoration: underline; }
   filter: drop-shadow(0 0 5px var(--accent));
 }
 
+.nav-plus {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: var(--grad-accent);
+  color: #fff;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  margin-top: -18px;
+  box-shadow: 0 0 0 3px var(--bg-glass), 0 4px 18px rgba(109, 40, 217, 0.5);
+  animation: plus-glow 2.5s ease-in-out infinite;
+  transition: transform 0.15s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.nav-plus:hover  { transform: scale(1.08); }
+.nav-plus:active { transform: scale(0.93); }
+.nav-plus:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+@keyframes plus-glow {
+  0%, 100% { box-shadow: 0 0 0 3px var(--bg-glass), 0 4px 16px rgba(109, 40, 217, 0.45), 0 0 32px rgba(217, 70, 239, 0.2); }
+  50%       { box-shadow: 0 0 0 3px var(--bg-glass), 0 4px 28px rgba(109, 40, 217, 0.72), 0 0 52px rgba(217, 70, 239, 0.42); }
+}
+
 /* ============================================================
    Page Header (back-nav sub-pages)
    ============================================================ */
