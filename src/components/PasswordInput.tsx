@@ -7,9 +7,10 @@ interface Props {
   onChange: (value: string) => void
   required?: boolean
   autoFocus?: boolean
+  invalid?: boolean
 }
 
-export default function PasswordInput({ placeholder = 'password', value, onChange, required, autoFocus }: Props) {
+export default function PasswordInput({ placeholder = 'password', value, onChange, required, autoFocus, invalid }: Props) {
   const [show, setShow] = useState(false)
 
   return (
@@ -21,7 +22,7 @@ export default function PasswordInput({ placeholder = 'password', value, onChang
         onChange={e => onChange(e.target.value)}
         required={required}
         autoFocus={autoFocus}
-        style={{ paddingRight: 42, width: '100%' }}
+        style={{ paddingRight: 42, width: '100%', ...(invalid ? { borderColor: '#dc2626' } : {}) }}
       />
       <button
         type="button"
